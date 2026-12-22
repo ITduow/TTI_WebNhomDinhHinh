@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -10,6 +11,7 @@ import {
   Ruler,
 } from "lucide-react";
 import { COMPANY_INFO } from "@/lib/constants";
+import { DEFAULT_OG_IMAGE, getSiteUrl, toAbsoluteUrl } from "@/lib/seo";
 import { getAccessoriesFiltered, getFeaturedProfiles } from "@/lib/queries";
 import { ProfileCard } from "@/components/catalog/ProfileCard";
 import { AccessoryCard } from "@/components/catalog/AccessoryCard";
@@ -18,6 +20,29 @@ import { HeroSkuFinder } from "@/components/home/HeroSkuFinder";
 import { WarehouseShowcaseSection } from "@/components/home/WarehouseShowcaseSection";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: `Nhôm Định Hình Công Nghiệp 6063-T5 & Cắt Theo Quy Cách | ${COMPANY_INFO.shortName}`,
+  description:
+    "Kho 87 mã Nhôm Định Hình Công Nghiệp 6063-T5 (Hệ 15–80, Ống D28, Góc V, Máng điện) & phụ kiện rãnh 6/8/10mm tại Biên Hòa, Đồng Nai. Lập bảng cắt 1D & báo giá VAT trong 15–30 phút.",
+  alternates: {
+    canonical: "/",
+  },
+  openGraph: {
+    title: `Nhôm Định Hình Công Nghiệp 6063-T5 & Xưởng Cắt Biên Hòa | ${COMPANY_INFO.shortName}`,
+    description:
+      "Sẵn kho 87 mã nhôm 6063-T5 cây nguyên 6m, phụ kiện đồng bộ, cắt máy ±0.5mm & xuất hóa đơn VAT nhanh cho các KCN Đồng Nai, Bình Dương, TP.HCM.",
+    url: "/",
+    images: [
+      {
+        url: DEFAULT_OG_IMAGE,
+        width: 1200,
+        height: 630,
+        alt: "TTI Industrial — Nhôm Định Hình Công Nghiệp 6063-T5",
+      },
+    ],
+  },
+};
 
 const HERO_SECTIONS = [
   {
@@ -132,8 +157,65 @@ export default async function HomePage() {
     getAccessoriesFiltered({ limit: 8 }),
   ]);
 
+  const siteUrl = getSiteUrl();
+
+  const organizationJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: COMPANY_INFO.name,
+    alternateName: COMPANY_INFO.shortName,
+    url: siteUrl,
+    logo: toAbsoluteUrl(DEFAULT_OG_IMAGE),
+    image: toAbsoluteUrl(DEFAULT_OG_IMAGE),
+    taxID: COMPANY_INFO.taxCode,
+    email: COMPANY_INFO.quoteEmail,
+    telephone: `+84${COMPANY_INFO.hotlines[0].tel.slice(1)}`,
+    hasMap: COMPANY_INFO.googleMapsUrl,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Số 29, Tổ 23, Khu Phố Ông Hường, Phường Trảng Dài",
+      addressLocality: "TP. Biên Hòa",
+      addressRegion: "Đồng Nai",
+      postalCode: "76163",
+      addressCountry: "VN",
+    },
+    contactPoint: COMPANY_INFO.hotlines.map((h) => ({
+      "@type": "ContactPoint",
+      telephone: `+84${h.tel.slice(1)}`,
+      contactType: "sales",
+      contactOption: "TollFree",
+      areaServed: "VN",
+      availableLanguage: ["Vietnamese"],
+      name: `${h.label} - Phòng Kinh Doanh TTI`,
+    })),
+  };
+
+  const websiteJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: `Nhôm Định Hình Công Nghiệp - ${COMPANY_INFO.shortName}`,
+    url: siteUrl,
+    inLanguage: "vi-VN",
+    potentialAction: {
+      "@type": "SearchAction",
+      target: {
+        "@type": "EntryPoint",
+        urlTemplate: `${siteUrl}/nhom-dinh-hinh?q={search_term_string}`,
+      },
+      "query-input": "required name=search_term_string",
+    },
+  };
+
   return (
     <div className="bg-white">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
       {/* 1. LUMINOUS SAPPHIRE BRAND HERO (100% Harmonized with TTI Industrial Logo) */}
       <section className="bg-tti-hero border-b border-[#DCE5F0]">
         <div className="mx-auto grid max-w-7xl gap-8 px-4 py-8 sm:gap-10 sm:py-12 lg:grid-cols-12 lg:items-center lg:py-16">

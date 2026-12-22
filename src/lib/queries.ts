@@ -80,6 +80,50 @@ export async function getProfileBySlug(slug: string) {
   }
 }
 
+export async function getRelatedProfilesInSeries(
+  series: string,
+  excludeId: string,
+  targetWeightKg: number,
+  limit = 6
+) {
+  try {
+    const candidates = await prisma.aluminumProfile.findMany({
+      where: {
+        series,
+        id: { not: excludeId },
+      },
+      orderBy: [{ widthMm: "asc" }, { heightMm: "asc" }, { sku: "asc" }],
+    });
+
+    // Prioritize profiles closest in weight/section size to help engineers compare alternatives
+    const sorted = [...candidates].sort((a, b) => {
+      const diffA = Math.abs(a.weightPerMeterKg - targetWeightKg);
+      const diffB = Math.abs(b.weightPerMeterKg - targetWeightKg);
+      if (diffA !== diffB) return diffA - diffB;
+      return a.sku.localeCompare(b.sku);
+    });
+
+    if (sorted.length >= limit) {
+      return sorted.slice(0, limit);
+    }
+
+    // If series has few items (e.g., Hệ 45 has 1 item, Hệ 50 has 2 items), backfill with featured/nearby profiles
+    const existingIds = new Set([excludeId, ...sorted.map((p) => p.id)]);
+    const fallback = await prisma.aluminumProfile.findMany({
+      where: {
+        id: { notIn: Array.from(existingIds) },
+        isFeatured: true,
+      },
+      take: limit - sorted.length,
+      orderBy: [{ series: "asc" }, { sku: "asc" }],
+    });
+
+    return [...sorted, ...fallback];
+  } catch {
+    return [];
+  }
+}
+
 export async function getAccessoriesFiltered(filters: {
   category?: string;
   series?: string;

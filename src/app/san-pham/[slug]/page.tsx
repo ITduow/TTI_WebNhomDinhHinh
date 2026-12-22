@@ -8,12 +8,22 @@ import {
   Wrench,
   FileCode2,
   ArrowRight,
+  HelpCircle,
+  Layers,
+  ChevronDown,
 } from "lucide-react";
 import { COMPANY_INFO, SERIES_MAP } from "@/lib/constants";
-import { getProfileBySlug } from "@/lib/queries";
+import {
+  buildProductFaqs,
+  DEFAULT_OG_IMAGE,
+  getSiteUrl,
+  toAbsoluteUrl,
+} from "@/lib/seo";
+import { getProfileBySlug, getRelatedProfilesInSeries } from "@/lib/queries";
 import { formatNumber } from "@/lib/utils";
 import { Badge } from "@/components/ui/badge";
 import { AccessoryCard } from "@/components/catalog/AccessoryCard";
+import { ProfileCard } from "@/components/catalog/ProfileCard";
 import {
   ProductImageShowcase,
   QuickCutCalculatorForm,
@@ -25,9 +35,6 @@ interface ProductPageProps {
   params: Promise<{ slug: string }>;
 }
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://nhomdinhhinh.ttivietnam.vn";
-
 export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
@@ -38,22 +45,42 @@ export async function generateMetadata({
     return { title: "Không tìm thấy sản phẩm" };
   }
 
+  const siteUrl = getSiteUrl();
+  const title =
+    profile.metaTitle ||
+    `${profile.name} | Hệ ${profile.series} Rãnh ${profile.slotWidthMm}mm | ${COMPANY_INFO.shortName}`;
+  const description =
+    profile.metaDescription ||
+    `${profile.name} hợp kim ${profile.alloy}, bề mặt ${profile.surfaceFinish}, dày ${profile.wallThicknessMm}mm, trọng lượng ~${profile.weightPerMeterKg} kg/m. Cắt theo quy cách tại TTI Việt Nam.`;
+  const ogImages = Array.from(
+    new Set(
+      [...(profile.images || []), profile.crossSectionImage, DEFAULT_OG_IMAGE]
+        .filter((img): img is string => Boolean(img))
+        .slice(0, 2)
+    )
+  ).map((img) => ({
+    url: toAbsoluteUrl(img),
+    alt: `${profile.name} — Bản vẽ & mặt cắt kỹ thuật ${COMPANY_INFO.shortName}`,
+  }));
+
   return {
-    title:
-      profile.metaTitle ||
-      `${profile.name} | Hệ ${profile.series} Rãnh ${profile.slotWidthMm}mm | ${COMPANY_INFO.shortName}`,
-    description:
-      profile.metaDescription ||
-      `${profile.name} hợp kim ${profile.alloy}, bề mặt ${profile.surfaceFinish}, dày ${profile.wallThicknessMm}mm, trọng lượng ~${profile.weightPerMeterKg} kg/m. Cắt theo quy cách tại TTI Việt Nam.`,
+    title,
+    description,
     alternates: {
       canonical: `${siteUrl}/san-pham/${profile.slug}`,
     },
     openGraph: {
+      type: "website",
+      url: `${siteUrl}/san-pham/${profile.slug}`,
       title: profile.metaTitle || `${profile.name} - ${COMPANY_INFO.name}`,
-      description:
-        profile.metaDescription ||
-        `${profile.name} rãnh ${profile.slotWidthMm}mm, ~${profile.weightPerMeterKg} kg/m, hợp kim ${profile.alloy}.`,
-      images: profile.images?.[0] ? [{ url: profile.images[0] }] : [],
+      description,
+      images: ogImages,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+      images: ogImages.map((img) => img.url),
     },
   };
 }
@@ -66,32 +93,96 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
     notFound();
   }
 
+  const siteUrl = getSiteUrl();
   const seriesInfo = SERIES_MAP.get(profile.series);
   const compatibleAccessories = profile.accessories.map((pa) => pa.accessory);
+  const relatedProfiles = await getRelatedProfilesInSeries(
+    profile.series,
+    profile.id,
+    profile.weightPerMeterKg,
+    6
+  );
 
-  // JSON-LD Product + BreadcrumbList for B2B Industrial SEO
+  const allImagesAbsolute = Array.from(
+    new Set(
+      [...(profile.images || []), profile.crossSectionImage]
+        .filter((img): img is string => Boolean(img))
+        .map((img) => toAbsoluteUrl(img))
+    )
+  );
+
+  const faqs = buildProductFaqs(profile, compatibleAccessories);
+
+  // JSON-LD Product + BreadcrumbList + FAQPage for B2B Industrial SEO
   const productJsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: profile.name,
     sku: profile.sku,
     mpn: `TTI-${profile.sku}`,
+    category: seriesInfo ? seriesInfo.title : `Nhôm Định Hình Hệ ${profile.series}`,
     brand: {
       "@type": "Brand",
       name: COMPANY_INFO.name,
     },
-    material: `Hợp kim nhôm ${profile.alloy}`,
+    material: `Hợp kim nhôm ${profile.alloy} (${profile.surfaceFinish})`,
     description:
       profile.description ||
       `${profile.name} hệ ${profile.series}, rãnh ${profile.slotWidthMm}mm, trọng lượng ${profile.weightPerMeterKg} kg/m.`,
-    image: profile.images.map((img) =>
-      img.startsWith("http") ? img : `${siteUrl}${img}`
-    ),
+    image:
+      allImagesAbsolute.length > 0
+        ? allImagesAbsolute
+        : [toAbsoluteUrl(DEFAULT_OG_IMAGE)],
+    width: {
+      "@type": "QuantitativeValue",
+      value: profile.widthMm,
+      unitCode: "MMT",
+    },
+    height: {
+      "@type": "QuantitativeValue",
+      value: profile.heightMm,
+      unitCode: "MMT",
+    },
     weight: {
       "@type": "QuantitativeValue",
       value: profile.weightPerMeterKg,
       unitText: "kg/m",
     },
+    additionalProperty: [
+      {
+        "@type": "PropertyValue",
+        name: "Mác hợp kim nhôm",
+        value: profile.alloy,
+      },
+      {
+        "@type": "PropertyValue",
+        name: "Xử lý bề mặt",
+        value: profile.surfaceFinish,
+      },
+      {
+        "@type": "PropertyValue",
+        name: "Kích thước rãnh T",
+        value:
+          profile.slotWidthMm > 0
+            ? `${profile.slotWidthMm} mm`
+            : "Biên dạng chuyên dụng",
+      },
+      {
+        "@type": "PropertyValue",
+        name: "Độ dày vách tiêu chuẩn",
+        value: `${profile.wallThicknessMm} mm`,
+      },
+      {
+        "@type": "PropertyValue",
+        name: "Chiều dài cây nguyên chuẩn",
+        value: `${profile.standardLengthM} m (${profile.standardLengthM * 1000} mm)`,
+      },
+      {
+        "@type": "PropertyValue",
+        name: "Phân loại tải trọng",
+        value: `Loại ${profile.loadGrade}`,
+      },
+    ],
     offers: {
       "@type": "Offer",
       availability: "https://schema.org/InStock",
@@ -102,6 +193,19 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
         name: COMPANY_INFO.name,
       },
     },
+  };
+
+  const faqJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    mainEntity: faqs.map((f) => ({
+      "@type": "Question",
+      name: f.question,
+      acceptedAnswer: {
+        "@type": "Answer",
+        text: f.answer,
+      },
+    })),
   };
 
   const breadcrumbJsonLd = {
@@ -182,6 +286,10 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(faqJsonLd) }}
       />
 
       {/* Breadcrumb */}
@@ -370,6 +478,66 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           </div>
         )}
       </section>
+
+      {/* Technical FAQ Accordion (Matched 1:1 with FAQPage JSON-LD) */}
+      <section className="mt-12 border-t border-slate-200 pt-10">
+        <div className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#004C97]">
+          <HelpCircle className="h-3.5 w-3.5" />
+          GIẢI ĐÁP KỸ THUẬT &amp; ĐẶT CẮT PO
+        </div>
+        <h2 className="mt-1 text-xl font-bold text-[#002F6C]">
+          Câu Hỏi Thường Gặp Về {profile.name}
+        </h2>
+
+        <div className="mt-4 divide-y divide-slate-200 overflow-hidden rounded-xl border border-[#DCE5F0] bg-white">
+          {faqs.map((faq, idx) => (
+            <details
+              key={faq.question}
+              open={idx === 0}
+              className="group p-4 sm:p-5"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-bold text-[#002F6C] hover:text-[#0A6ED1]">
+                <span>{faq.question}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-[#004C97] transition-transform duration-200 group-open:rotate-180" />
+              </summary>
+              <p className="mt-2.5 text-sm leading-relaxed text-[#3F4756]">
+                {faq.answer}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* Related Profiles in Same Series (Strong Internal Linking Graph) */}
+      {relatedProfiles.length > 0 && (
+        <section className="mt-12 border-t border-slate-200 pt-10">
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <div className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#004C97]">
+                <Layers className="h-3.5 w-3.5" />
+                SO SÁNH &amp; QUY CÁCH TƯƠNG ĐƯƠNG
+              </div>
+              <h2 className="mt-1 text-xl font-bold text-[#002F6C]">
+                Mã Nhôm Cùng {seriesInfo ? seriesInfo.label : `Hệ ${profile.series}`}{" "}
+                Được Chọn Nhiều
+              </h2>
+            </div>
+            <Link
+              href={`/nhom-dinh-hinh/he-${profile.series}`}
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#004C97] hover:underline"
+            >
+              Xem tất cả {seriesInfo ? seriesInfo.label : `Hệ ${profile.series}`}
+              <ArrowRight className="h-4 w-4" />
+            </Link>
+          </div>
+
+          <div className="mt-5 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {relatedProfiles.map((rel) => (
+              <ProfileCard key={rel.id} profile={rel} />
+            ))}
+          </div>
+        </section>
+      )}
     </div>
   );
 }

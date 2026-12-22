@@ -16,6 +16,7 @@ import {
   Star,
   LayoutGrid,
   Table as TableIcon,
+  Globe,
 } from "lucide-react";
 import {
   ACCESSORY_CATEGORIES,
@@ -24,6 +25,7 @@ import {
   SERIES_LIST,
   SLOT_WIDTHS,
 } from "@/lib/constants";
+import { generateAutoSeoMeta } from "@/lib/seo";
 import { formatNumber, slugify } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -211,6 +213,24 @@ export function ProductsManagerClient({
     } finally {
       setTogglingFeaturedId(null);
     }
+  };
+
+  // Auto-generate Google-friendly Meta Title & Meta Description from technical specs
+  const handleAutoGenerateSeo = () => {
+    const generated = generateAutoSeoMeta({
+      sku: profileForm.sku,
+      name: profileForm.name,
+      series: profileForm.series,
+      slotWidthMm: Number(profileForm.slotWidthMm) || 0,
+      wallThicknessMm: Number(profileForm.wallThicknessMm) || 0,
+      weightPerMeterKg: Number(profileForm.weightPerMeterKg) || 0,
+      alloy: profileForm.alloy || "6063-T5",
+    });
+    setProfileForm((prev) => ({
+      ...prev,
+      metaTitle: generated.metaTitle,
+      metaDescription: generated.metaDescription,
+    }));
   };
 
   // Auto-assign accessories matching series & slot
@@ -1256,6 +1276,134 @@ export function ProductsManagerClient({
                 />
                 Hiển thị trong nhóm sản phẩm nổi bật trên Trang chủ
               </label>
+
+              {/* SEO Metadata & Live Google SERP Preview */}
+              {(() => {
+                const titleVal = profileForm.metaTitle || "";
+                const descVal = profileForm.metaDescription || "";
+                const previewTitle =
+                  titleVal.trim() ||
+                  `${profileForm.name || `Nhôm Định Hình ${profileForm.sku || "SKU"}`} | TTI Việt Nam`;
+                const previewDesc =
+                  descVal.trim() ||
+                  profileForm.description?.trim() ||
+                  `${profileForm.name || "Nhôm định hình"} hợp kim ${profileForm.alloy || "6063-T5"}, cắt lẻ ±0.5mm tại TTI Việt Nam.`;
+                const previewSlug =
+                  profileForm.slug ||
+                  slugify(`nhom-dinh-hinh-${profileForm.sku || "sku"}`);
+
+                const titleLen = titleVal.trim().length;
+                const descLen = descVal.trim().length;
+                const titleBadge =
+                  titleLen === 0
+                    ? { label: "Chưa nhập (dùng mặc định)", cls: "bg-slate-100 text-slate-600" }
+                    : titleLen >= 45 && titleLen <= 60
+                    ? { label: `${titleLen}/60 ký tự • Chuẩn Google`, cls: "bg-emerald-50 text-emerald-700 border border-emerald-200" }
+                    : titleLen > 60
+                    ? { label: `${titleLen}/60 ký tự • Hơi dài`, cls: "bg-amber-50 text-amber-700 border border-amber-200" }
+                    : { label: `${titleLen}/60 ký tự • Hơi ngắn`, cls: "bg-sky-50 text-sky-700 border border-sky-200" };
+
+                const descBadge =
+                  descLen === 0
+                    ? { label: "Chưa nhập (dùng mặc định)", cls: "bg-slate-100 text-slate-600" }
+                    : descLen >= 120 && descLen <= 160
+                    ? { label: `${descLen}/160 ký tự • Chuẩn Google`, cls: "bg-emerald-50 text-emerald-700 border border-emerald-200" }
+                    : descLen > 160
+                    ? { label: `${descLen}/160 ký tự • Có thể bị cắt`, cls: "bg-amber-50 text-amber-700 border border-amber-200" }
+                    : { label: `${descLen}/160 ký tự • Hơi ngắn`, cls: "bg-sky-50 text-sky-700 border border-sky-200" };
+
+                return (
+                  <div className="rounded-xl border border-[#C6DCF4] bg-[#F8FAFD] p-3.5 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div className="inline-flex items-center gap-1.5 font-extrabold text-[#002F6C]">
+                        <Globe className="h-4 w-4 text-[#004C97]" />
+                        Tối ưu SEO Google &amp; Xem trước kết quả (SERP)
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleAutoGenerateSeo}
+                        className="inline-flex items-center gap-1.5 rounded-lg border border-[#BFDBFE] bg-[#E6F0FA] px-3 py-1 text-[11px] font-bold text-[#004C97] hover:bg-[#DBEAFE] cursor-pointer"
+                      >
+                        <Sparkles className="h-3.5 w-3.5" />
+                        Tự sinh Meta SEO chuẩn
+                      </button>
+                    </div>
+
+                    {/* Google SERP Preview Card */}
+                    <div className="rounded-lg border border-slate-200 bg-white p-3.5 shadow-2xs">
+                      <div className="flex items-center gap-2 text-[11px] text-slate-600">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-[#002F6C] font-mono text-[9px] font-bold text-white">
+                          TTI
+                        </span>
+                        <div className="min-w-0">
+                          <div className="truncate font-semibold text-slate-800">
+                            TTI Việt Nam — Nhôm Định Hình Công Nghiệp
+                          </div>
+                          <div className="truncate font-mono text-[10px] text-slate-500">
+                            nhomdinhhinh.ttivietnam.vn › san-pham › {previewSlug}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="mt-1.5 line-clamp-1 text-[15px] font-medium text-[#1A0DAB]">
+                        {previewTitle}
+                      </div>
+                      <p className="mt-1 line-clamp-2 text-xs leading-relaxed text-[#4D5156]">
+                        {previewDesc}
+                      </p>
+                    </div>
+
+                    <div className="space-y-2.5">
+                      <div>
+                        <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
+                          <label className="font-bold text-slate-700">
+                            Meta Title (Tiêu đề SEO Google)
+                          </label>
+                          <span
+                            className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${titleBadge.cls}`}
+                          >
+                            {titleBadge.label}
+                          </span>
+                        </div>
+                        <Input
+                          value={titleVal}
+                          onChange={(e) =>
+                            setProfileForm((p) => ({
+                              ...p,
+                              metaTitle: e.target.value,
+                            }))
+                          }
+                          placeholder="VD: Nhôm Định Hình 40x40B Rãnh 8mm 6063-T5 | TTI Việt Nam"
+                        />
+                      </div>
+
+                      <div>
+                        <div className="mb-1 flex flex-wrap items-center justify-between gap-1">
+                          <label className="font-bold text-slate-700">
+                            Meta Description (Mô tả hiển thị trên Google)
+                          </label>
+                          <span
+                            className={`rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold ${descBadge.cls}`}
+                          >
+                            {descBadge.label}
+                          </span>
+                        </div>
+                        <textarea
+                          rows={2}
+                          value={descVal}
+                          onChange={(e) =>
+                            setProfileForm((p) => ({
+                              ...p,
+                              metaDescription: e.target.value,
+                            }))
+                          }
+                          placeholder="Khuyến nghị 120–160 ký tự gồm mã SKU, rãnh, dày vách, kg/m và dịch vụ cắt lẻ TTI Việt Nam..."
+                          className="w-full rounded-lg border border-slate-300 bg-white p-2.5 text-xs focus:border-[#004C97] focus:outline-none focus:ring-2 focus:ring-[#004C97]/15"
+                        />
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
 
               {/* N-N Compatible Accessories Assignment + Auto-Assign Button */}
               <div className="rounded-xl border border-slate-200 bg-slate-50 p-3.5">

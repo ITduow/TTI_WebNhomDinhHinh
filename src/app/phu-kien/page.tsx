@@ -3,17 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Wrench, Scissors } from "lucide-react";
 import { ACCESSORY_CATEGORIES } from "@/lib/constants";
+import { getSiteUrl } from "@/lib/seo";
 import { getAccessoriesFiltered } from "@/lib/queries";
 import { AccessoryFilters } from "@/components/catalog/AccessoryFilters";
 import { AccessoryCard } from "@/components/catalog/AccessoryCard";
 
 export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = {
-  title: "Phụ Kiện Nhôm Định Hình Đồng Bộ (Con Trượt, Ke Góc, Nẹp Rãnh)",
-  description:
-    "Cung cấp đầy đủ phụ kiện lắp ráp nhôm định hình rãnh 6/8/10mm: con trượt bi, ke góc nhôm đúc 2020/3030/4040/4545, nẹp rãnh, bản lề nhôm, nắp bịt đầu và chân tăng chỉnh.",
-};
 
 interface AccessoriesPageProps {
   searchParams: Promise<{
@@ -21,6 +16,36 @@ interface AccessoriesPageProps {
     series?: string;
     q?: string;
   }>;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: AccessoriesPageProps): Promise<Metadata> {
+  const sp = await searchParams;
+  const hasFilters = Boolean(sp.category || sp.series || sp.q);
+
+  return {
+    title: "Phụ Kiện Nhôm Định Hình Đồng Bộ (Con Trượt, Ke Góc, Nẹp Rãnh)",
+    description:
+      "Cung cấp đầy đủ phụ kiện lắp ráp nhôm định hình rãnh 6/8/10mm: con trượt bi, ke góc nhôm đúc 2020/3030/4040/4545, nẹp rãnh, bản lề nhôm, nắp bịt đầu và chân tăng chỉnh.",
+    alternates: {
+      canonical: "/phu-kien",
+    },
+    openGraph: {
+      title: "Phụ Kiện Lắp Ráp Nhôm Định Hình Rãnh 6/8/10mm | TTI Việt Nam",
+      description:
+        "Đầy đủ 17 mã phụ kiện đồng bộ cho Hệ 15–80: con trượt bi, ke góc nhôm đúc, nẹp rãnh, bản lề, nắp bịt đầu và chân tăng chỉnh chịu lực.",
+      url: "/phu-kien",
+    },
+    ...(hasFilters
+      ? {
+          robots: {
+            index: false,
+            follow: true,
+          },
+        }
+      : {}),
+  };
 }
 
 export default async function AccessoriesPage({
@@ -33,8 +58,55 @@ export default async function AccessoriesPage({
     q: sp.q,
   });
 
+  const siteUrl = getSiteUrl();
+  const collectionJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Phụ Kiện Lắp Ráp Nhôm Định Hình TTI Việt Nam",
+    url: `${siteUrl}/phu-kien`,
+    description:
+      "Danh mục phụ kiện lắp ráp nhôm định hình đồng bộ rãnh 6/8/10mm tại TTI Việt Nam.",
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: accessories.length,
+      itemListElement: accessories.map((acc, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: `${acc.name} (${acc.sku})`,
+        url: `${siteUrl}/phu-kien?category=${acc.category}`,
+      })),
+    },
+  };
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Trang chủ",
+        item: siteUrl,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Phụ kiện lắp ráp nhôm định hình",
+        item: `${siteUrl}/phu-kien`,
+      },
+    ],
+  };
+
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       <section className="bg-industrial-blueprint border-b border-slate-800 text-white">
         <div className="mx-auto max-w-7xl px-4 py-8">
           <nav className="mb-3 flex items-center gap-2 text-xs text-slate-300">

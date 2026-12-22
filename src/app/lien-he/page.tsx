@@ -17,6 +17,15 @@ export const metadata: Metadata = {
   title: "Liên Hệ B2B & Bản Đồ Kho Xưởng Nhôm Định Hình TTI Việt Nam",
   description:
     "Liên hệ CÔNG TY TNHH CÔNG NGHIỆP TTI VIỆT NAM (MST: 3603753506) tại TP. Biên Hòa, Đồng Nai. Chỉ đường Google Maps, Hotline/Zalo: 0879 176 529 (Mrs. Châu) | 0905 107 529 (Mrs. Trầm).",
+  alternates: {
+    canonical: "/lien-he",
+  },
+  openGraph: {
+    title: "Liên Hệ B2B & Kho Nhôm Định Hình Biên Hòa | TTI Việt Nam",
+    description:
+      "Số 29, Tổ 23, KP. Ông Hường, P. Trảng Dài, TP. Biên Hòa, Đồng Nai. Hotline/Zalo: 0879 176 529 (Mrs. Châu) | 0905 107 529 (Mrs. Trầm).",
+    url: "/lien-he",
+  },
 };
 
 export default function ContactPage() {

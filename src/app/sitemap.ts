@@ -1,13 +1,12 @@
 import type { MetadataRoute } from "next";
 import { prisma } from "@/lib/prisma";
 import { SERIES_LIST } from "@/lib/constants";
+import { getSiteUrl, toAbsoluteUrl } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = (
-    process.env.NEXT_PUBLIC_SITE_URL || "https://nhomdinhhinh.ttivietnam.vn"
-  ).replace(/\/+$/, "");
+  const baseUrl = getSiteUrl();
 
   const now = new Date();
 
@@ -58,15 +57,32 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const profiles = await prisma.aluminumProfile.findMany({
-      select: { slug: true, updatedAt: true },
+      select: {
+        slug: true,
+        updatedAt: true,
+        images: true,
+        crossSectionImage: true,
+      },
+      orderBy: [{ series: "asc" }, { sku: "asc" }],
     });
 
-    const productRoutes: MetadataRoute.Sitemap = profiles.map((p) => ({
-      url: `${baseUrl}/san-pham/${p.slug}`,
-      lastModified: p.updatedAt,
-      changeFrequency: "weekly",
-      priority: 0.8,
-    }));
+    const productRoutes: MetadataRoute.Sitemap = profiles.map((p) => {
+      const imageUrls = Array.from(
+        new Set(
+          [...(p.images || []), p.crossSectionImage]
+            .filter((img): img is string => Boolean(img))
+            .map((img) => toAbsoluteUrl(img))
+        )
+      );
+
+      return {
+        url: `${baseUrl}/san-pham/${p.slug}`,
+        lastModified: p.updatedAt,
+        changeFrequency: "weekly",
+        priority: 0.8,
+        ...(imageUrls.length > 0 ? { images: imageUrls } : {}),
+      };
+    });
 
     return [...staticRoutes, ...productRoutes];
   } catch {

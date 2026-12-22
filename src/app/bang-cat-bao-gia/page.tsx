@@ -10,6 +10,15 @@ export const metadata: Metadata = {
   title: "Công Cụ Nhập Bảng Cắt Nhôm Định Hình & Yêu Cầu Báo Giá B2B",
   description:
     "Lập danh sách cắt nhôm định hình trực tuyến như bảng Excel mini: tự động tính tổng mét dài, ước lượng cây nguyên 6m, trọng lượng kg và gửi báo giá nhanh qua Email/Zalo TTI Việt Nam.",
+  alternates: {
+    canonical: "/bang-cat-bao-gia",
+  },
+  openGraph: {
+    title: "Công Cụ Bảng Cắt 1D & Báo Giá Nhôm Định Hình | TTI Việt Nam",
+    description:
+      "Dán trực tiếp bảng cắt từ Excel, tối ưu số cây nguyên 6m có tính mạch cắt lưỡi cưa và gửi yêu cầu báo giá VAT nhanh.",
+    url: "/bang-cat-bao-gia",
+  },
 };
 
 export default async function CuttingListPage() {

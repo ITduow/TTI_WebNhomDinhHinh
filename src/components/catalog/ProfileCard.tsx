@@ -77,7 +77,7 @@ export function ProfileCard({
       >
         <img
           src={primaryImage}
-          alt={profile.name}
+          alt={`Mặt cắt ${profile.name} hợp kim ${profile.alloy}${profile.slotWidthMm > 0 ? ` rãnh ${profile.slotWidthMm}mm` : ""} — TTI Việt Nam`}
           loading="lazy"
           className="h-full w-full object-contain transition-transform duration-200 group-hover:scale-[1.04]"
         />

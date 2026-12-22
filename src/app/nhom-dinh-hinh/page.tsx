@@ -3,17 +3,12 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Layers, Scissors } from "lucide-react";
 import { SERIES_LIST } from "@/lib/constants";
+import { getSiteUrl } from "@/lib/seo";
 import { getProfilesFiltered } from "@/lib/queries";
 import { CatalogFilters } from "@/components/catalog/CatalogFilters";
 import { CatalogResultsView } from "@/components/catalog/CatalogResultsView";
 
 export const dynamic = "force-dynamic";
-
-export const metadata: Metadata = {
-  title: "Catalog Nhôm Định Hình Công Nghiệp (Hệ 15 – Hệ 80)",
-  description:
-    "Tra cứu toàn bộ mã Nhôm Định Hình 6063-T5 tại TTI Việt Nam: lọc nhanh theo hệ nhôm (15, 20, 30, 40, 45, 50, 60, 80), rãnh 6/8/10mm và phân loại tải trọng A/B/H.",
-};
 
 interface CatalogPageProps {
   searchParams: Promise<{
@@ -22,6 +17,36 @@ interface CatalogPageProps {
     grade?: string;
     q?: string;
   }>;
+}
+
+export async function generateMetadata({
+  searchParams,
+}: CatalogPageProps): Promise<Metadata> {
+  const sp = await searchParams;
+  const hasFilters = Boolean(sp.series || sp.slot || sp.grade || sp.q);
+
+  return {
+    title: "Catalog 87 Mã Nhôm Định Hình Công Nghiệp (Hệ 15 – Hệ 80)",
+    description:
+      "Tra cứu trọn bộ 87 mã Nhôm Định Hình 6063-T5 tại TTI Việt Nam: lọc nhanh theo hệ nhôm (15, 20, 30, 40, 45, 50, 60, 80, Ống D28, Góc V, Máng điện), rãnh 6/8/10mm và tải trọng.",
+    alternates: {
+      canonical: "/nhom-dinh-hinh",
+    },
+    openGraph: {
+      title: "Catalog 87 Mã Nhôm Định Hình Công Nghiệp 6063-T5 | TTI Việt Nam",
+      description:
+        "Danh mục đầy đủ 87 quy cách nhôm định hình công nghiệp, sẵn kho 6m tại Biên Hòa, cắt lẻ ±0.5mm và báo giá VAT.",
+      url: "/nhom-dinh-hinh",
+    },
+    ...(hasFilters
+      ? {
+          robots: {
+            index: false,
+            follow: true,
+          },
+        }
+      : {}),
+  };
 }
 
 export default async function AluminumCatalogPage({
@@ -35,8 +60,55 @@ export default async function AluminumCatalogPage({
     q: sp.q,
   });
 
+  const siteUrl = getSiteUrl();
+  const collectionJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    name: "Catalog Nhôm Định Hình Công Nghiệp TTI Việt Nam",
+    url: `${siteUrl}/nhom-dinh-hinh`,
+    description:
+      "Danh mục 87 mã nhôm định hình công nghiệp hợp kim 6063-T5 (Hệ 15 đến Hệ 80, ống D28, góc V, máng điện) tại TTI Việt Nam.",
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: profiles.length,
+      itemListElement: profiles.slice(0, 50).map((p, idx) => ({
+        "@type": "ListItem",
+        position: idx + 1,
+        name: p.name,
+        url: `${siteUrl}/san-pham/${p.slug}`,
+      })),
+    },
+  };
+
+  const breadcrumbJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: [
+      {
+        "@type": "ListItem",
+        position: 1,
+        name: "Trang chủ",
+        item: siteUrl,
+      },
+      {
+        "@type": "ListItem",
+        position: 2,
+        name: "Nhôm định hình công nghiệp",
+        item: `${siteUrl}/nhom-dinh-hinh`,
+      },
+    ],
+  };
+
   return (
     <div>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(collectionJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
+      />
       {/* Industrial Blueprint Header Banner */}
       <section className="bg-industrial-blueprint border-b border-slate-800 text-white">
         <div className="mx-auto max-w-7xl px-4 py-8">

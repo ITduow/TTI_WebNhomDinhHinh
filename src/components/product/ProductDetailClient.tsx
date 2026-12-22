@@ -120,7 +120,7 @@ export function ProductImageShowcase({
         >
           <img
             src={current.url}
-            alt={`${name} - ${current.label}`}
+            alt={`${name} — ${current.label} hợp kim 6063-T5 TTI Việt Nam`}
             className="max-h-full max-w-full object-contain transition-transform duration-200 group-hover:scale-[1.02]"
           />
           <span className="pointer-events-none absolute bottom-2.5 right-2.5 rounded-lg bg-[#002F6C]/80 px-2.5 py-1 text-[10.5px] font-semibold text-white opacity-90 transition-opacity sm:opacity-0 sm:group-hover:opacity-100">
@@ -145,7 +145,7 @@ export function ProductImageShowcase({
               <div className="flex h-16 w-full items-center justify-center">
                 <img
                   src={item.url}
-                  alt={item.label}
+                  alt={`${name} — ${item.label} hợp kim 6063-T5`}
                   className="max-h-full max-w-full object-contain"
                 />
               </div>
