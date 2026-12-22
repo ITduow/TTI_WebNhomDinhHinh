@@ -17,6 +17,8 @@ import {
   LayoutGrid,
   Table as TableIcon,
   Globe,
+  Eye,
+  EyeOff,
 } from "lucide-react";
 import {
   ACCESSORY_CATEGORIES,
@@ -52,6 +54,7 @@ export interface AdminProfileItem {
   metaTitle: string | null;
   metaDescription: string | null;
   isFeatured: boolean;
+  isActive: boolean;
   accessoryIds: string[];
 }
 
@@ -67,6 +70,7 @@ export interface AdminAccessoryItem {
   unit: string;
   image: string | null;
   description: string | null;
+  isActive: boolean;
 }
 
 const EMPTY_PROFILE: Omit<AdminProfileItem, "id"> = {
@@ -90,6 +94,7 @@ const EMPTY_PROFILE: Omit<AdminProfileItem, "id"> = {
   metaTitle: "",
   metaDescription: "",
   isFeatured: false,
+  isActive: true,
   accessoryIds: [],
 };
 
@@ -104,6 +109,7 @@ const EMPTY_ACCESSORY: Omit<AdminAccessoryItem, "id"> = {
   unit: "Cái",
   image: "",
   description: "",
+  isActive: true,
 };
 
 export function ProductsManagerClient({
@@ -123,10 +129,14 @@ export function ProductsManagerClient({
   const [searchQ, setSearchQ] = useState("");
   const [filterSeries, setFilterSeries] = useState("");
   const [filterSlot, setFilterSlot] = useState("");
+  const [filterVisibility, setFilterVisibility] = useState<
+    "ALL" | "ACTIVE" | "HIDDEN"
+  >("ALL");
   const [filterAccCategory, setFilterAccCategory] = useState("");
   const [togglingFeaturedId, setTogglingFeaturedId] = useState<string | null>(
     null
   );
+  const [togglingActiveId, setTogglingActiveId] = useState<string | null>(null);
 
   // Profile modal state
   const [profileModalOpen, setProfileModalOpen] = useState(false);
@@ -144,11 +154,22 @@ export function ProductsManagerClient({
   const [error, setError] = useState<string | null>(null);
   const [uploadingField, setUploadingField] = useState<string | null>(null);
 
+  const hiddenProfilesCount = useMemo(
+    () => profiles.filter((p) => !p.isActive).length,
+    [profiles]
+  );
+  const hiddenAccessoriesCount = useMemo(
+    () => accessories.filter((a) => !a.isActive).length,
+    [accessories]
+  );
+
   const filteredProfiles = useMemo(() => {
     const q = searchQ.trim().toLowerCase();
     return profiles.filter((p) => {
       if (filterSeries && p.series !== filterSeries) return false;
       if (filterSlot && String(p.slotWidthMm) !== filterSlot) return false;
+      if (filterVisibility === "ACTIVE" && !p.isActive) return false;
+      if (filterVisibility === "HIDDEN" && p.isActive) return false;
       if (!q) return true;
       return (
         p.sku.toLowerCase().includes(q) ||
@@ -156,12 +177,14 @@ export function ProductsManagerClient({
         p.series.toLowerCase().includes(q)
       );
     });
-  }, [profiles, searchQ, filterSeries, filterSlot]);
+  }, [profiles, searchQ, filterSeries, filterSlot, filterVisibility]);
 
   const filteredAccessories = useMemo(() => {
     const q = searchQ.trim().toLowerCase();
     return accessories.filter((a) => {
       if (filterAccCategory && a.category !== filterAccCategory) return false;
+      if (filterVisibility === "ACTIVE" && !a.isActive) return false;
+      if (filterVisibility === "HIDDEN" && a.isActive) return false;
       if (!q) return true;
       return (
         a.sku.toLowerCase().includes(q) ||
@@ -169,7 +192,7 @@ export function ProductsManagerClient({
         a.material.toLowerCase().includes(q)
       );
     });
-  }, [accessories, searchQ, filterAccCategory]);
+  }, [accessories, searchQ, filterAccCategory, filterVisibility]);
 
   const handleUploadAsset = async (
     file: File,
@@ -212,6 +235,45 @@ export function ProductsManagerClient({
       }
     } finally {
       setTogglingFeaturedId(null);
+    }
+  };
+
+  // Quick Inline Active/Hidden Toggle (Out-of-stock hide)
+  const handleToggleProfileActiveInline = async (p: AdminProfileItem) => {
+    setTogglingActiveId(p.id);
+    try {
+      const res = await fetch(`/api/admin/profiles/${p.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: !p.isActive }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setProfiles((prev) =>
+          prev.map((it) => (it.id === p.id ? json.data : it))
+        );
+      }
+    } finally {
+      setTogglingActiveId(null);
+    }
+  };
+
+  const handleToggleAccessoryActiveInline = async (a: AdminAccessoryItem) => {
+    setTogglingActiveId(a.id);
+    try {
+      const res = await fetch(`/api/admin/accessories/${a.id}`, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ isActive: !a.isActive }),
+      });
+      if (res.ok) {
+        const json = await res.json();
+        setAccessories((prev) =>
+          prev.map((it) => (it.id === a.id ? json.data : it))
+        );
+      }
+    } finally {
+      setTogglingActiveId(null);
     }
   };
 
@@ -286,6 +348,7 @@ export function ProductsManagerClient({
       metaTitle: p.metaTitle || "",
       metaDescription: p.metaDescription || "",
       isFeatured: p.isFeatured,
+      isActive: p.isActive,
       accessoryIds: p.accessoryIds || [],
     });
     setProfileModalOpen(true);
@@ -376,6 +439,7 @@ export function ProductsManagerClient({
       unit: a.unit,
       image: a.image || "",
       description: a.description || "",
+      isActive: a.isActive,
     });
     setAccModalOpen(true);
   };
@@ -522,6 +586,23 @@ export function ProductsManagerClient({
                   </option>
                 ))}
               </select>
+              <select
+                value={filterVisibility}
+                onChange={(e) =>
+                  setFilterVisibility(
+                    e.target.value as "ALL" | "ACTIVE" | "HIDDEN"
+                  )
+                }
+                className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-700"
+              >
+                <option value="ALL">Tất cả kho ({profiles.length})</option>
+                <option value="ACTIVE">
+                  Đang hiện ({profiles.length - hiddenProfilesCount})
+                </option>
+                <option value="HIDDEN">
+                  Đang ẩn / Hết kho ({hiddenProfilesCount})
+                </option>
+              </select>
               <div className="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5">
                 <button
                   type="button"
@@ -550,18 +631,37 @@ export function ProductsManagerClient({
               </div>
             </>
           ) : (
-            <select
-              value={filterAccCategory}
-              onChange={(e) => setFilterAccCategory(e.target.value)}
-              className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-700"
-            >
-              <option value="">Tất cả nhóm phụ kiện</option>
-              {ACCESSORY_CATEGORIES.map((c) => (
-                <option key={c.code} value={c.code}>
-                  {c.label}
+            <>
+              <select
+                value={filterAccCategory}
+                onChange={(e) => setFilterAccCategory(e.target.value)}
+                className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-700"
+              >
+                <option value="">Tất cả nhóm phụ kiện</option>
+                {ACCESSORY_CATEGORIES.map((c) => (
+                  <option key={c.code} value={c.code}>
+                    {c.label}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={filterVisibility}
+                onChange={(e) =>
+                  setFilterVisibility(
+                    e.target.value as "ALL" | "ACTIVE" | "HIDDEN"
+                  )
+                }
+                className="h-9 rounded-lg border border-slate-300 bg-white px-2.5 text-xs font-semibold text-slate-700"
+              >
+                <option value="ALL">Tất cả kho ({accessories.length})</option>
+                <option value="ACTIVE">
+                  Đang hiện ({accessories.length - hiddenAccessoriesCount})
                 </option>
-              ))}
-            </select>
+                <option value="HIDDEN">
+                  Đang ẩn / Hết kho ({hiddenAccessoriesCount})
+                </option>
+              </select>
+            </>
           )}
         </div>
 
@@ -589,7 +689,11 @@ export function ProductsManagerClient({
           {filteredProfiles.map((p) => (
             <div
               key={p.id}
-              className="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-2xs transition-all hover:border-[#004C97] hover:shadow-md"
+              className={`flex flex-col overflow-hidden rounded-2xl border bg-white shadow-2xs transition-all hover:border-[#004C97] hover:shadow-md ${
+                p.isActive
+                  ? "border-slate-200"
+                  : "border-red-200 bg-red-50/20 opacity-80"
+              }`}
             >
               <div className="relative flex aspect-[4/3] items-center justify-center border-b border-slate-100 bg-white p-4">
                 <img
@@ -599,28 +703,58 @@ export function ProductsManagerClient({
                     "/images/profiles/30x30b/section.png"
                   }
                   alt={p.sku}
-                  className="max-h-full max-w-full object-contain"
+                  className={`max-h-full max-w-full object-contain ${
+                    !p.isActive ? "grayscale opacity-60" : ""
+                  }`}
                 />
                 <span className="absolute left-2.5 top-2.5 rounded-md bg-[#E6F0FA] px-2 py-0.5 font-mono text-[10px] font-bold text-[#004C97]">
                   Hệ {p.series} • Rãnh {p.slotWidthMm}mm
                 </span>
-                <button
-                  type="button"
-                  disabled={togglingFeaturedId === p.id}
-                  onClick={() => handleToggleFeaturedInline(p)}
-                  className={`absolute right-2.5 top-2.5 rounded-md border p-1.5 cursor-pointer ${
-                    p.isFeatured
-                      ? "border-[#BFDBFE] bg-[#E6F0FA] text-[#004C97]"
-                      : "border-slate-200 bg-white text-slate-300 hover:text-slate-500"
-                  }`}
-                  title="Bật/tắt nổi bật"
-                >
-                  <Star
-                    className={`h-3.5 w-3.5 ${
-                      p.isFeatured ? "fill-[#004C97]" : ""
+                {!p.isActive && (
+                  <span className="absolute bottom-2.5 left-2.5 inline-flex items-center gap-1 rounded-md border border-red-200 bg-red-50 px-2 py-0.5 text-[10px] font-bold text-red-700">
+                    <EyeOff className="h-3 w-3" /> Đang ẩn (Hết kho)
+                  </span>
+                )}
+                <div className="absolute right-2.5 top-2.5 flex items-center gap-1">
+                  <button
+                    type="button"
+                    disabled={togglingActiveId === p.id}
+                    onClick={() => handleToggleProfileActiveInline(p)}
+                    className={`rounded-md border p-1.5 cursor-pointer ${
+                      p.isActive
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                        : "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
                     }`}
-                  />
-                </button>
+                    title={
+                      p.isActive
+                        ? "Đang hiển thị — Bấm để ẩn khi hết kho"
+                        : "Đang ẩn — Bấm để hiển thị lại"
+                    }
+                  >
+                    {p.isActive ? (
+                      <Eye className="h-3.5 w-3.5" />
+                    ) : (
+                      <EyeOff className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={togglingFeaturedId === p.id}
+                    onClick={() => handleToggleFeaturedInline(p)}
+                    className={`rounded-md border p-1.5 cursor-pointer ${
+                      p.isFeatured
+                        ? "border-[#BFDBFE] bg-[#E6F0FA] text-[#004C97]"
+                        : "border-slate-200 bg-white text-slate-300 hover:text-slate-500"
+                    }`}
+                    title="Bật/tắt nổi bật"
+                  >
+                    <Star
+                      className={`h-3.5 w-3.5 ${
+                        p.isFeatured ? "fill-[#004C97]" : ""
+                      }`}
+                    />
+                  </button>
+                </div>
               </div>
               <div className="flex flex-1 flex-col p-3.5">
                 <div className="font-mono text-sm font-extrabold text-[#004C97]">
@@ -695,6 +829,24 @@ export function ProductsManagerClient({
                 <div className="flex shrink-0 items-center gap-1">
                   <button
                     type="button"
+                    disabled={togglingActiveId === p.id}
+                    onClick={() => handleToggleProfileActiveInline(p)}
+                    className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border cursor-pointer ${
+                      p.isActive
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border-red-200 bg-red-50 text-red-700"
+                    }`}
+                    aria-label={p.isActive ? "Ẩn sản phẩm" : "Hiện sản phẩm"}
+                    title={p.isActive ? "Đang hiện — Bấm để ẩn" : "Đang ẩn — Bấm để hiện"}
+                  >
+                    {p.isActive ? (
+                      <Eye className="h-3.5 w-3.5" />
+                    ) : (
+                      <EyeOff className="h-3.5 w-3.5" />
+                    )}
+                  </button>
+                  <button
+                    type="button"
                     disabled={togglingFeaturedId === p.id}
                     onClick={() => handleToggleFeaturedInline(p)}
                     className={`inline-flex h-9 w-9 items-center justify-center rounded-lg border cursor-pointer ${
@@ -730,13 +882,21 @@ export function ProductsManagerClient({
                   <th className="px-3 py-3">Kích thước</th>
                   <th className="px-3 py-3 text-right">Dày / kg/m</th>
                   <th className="px-3 py-3 text-center">Phụ kiện gán</th>
-                  <th className="px-3 py-3 text-center">Nổi bật (1 chạm)</th>
+                  <th className="px-3 py-3 text-center">Hiển thị (Kho)</th>
+                  <th className="px-3 py-3 text-center">Nổi bật</th>
                   <th className="px-4 py-3 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredProfiles.map((p) => (
-                  <tr key={p.id} className="hover:bg-slate-50/80">
+                  <tr
+                    key={p.id}
+                    className={
+                      p.isActive
+                        ? "hover:bg-slate-50/80"
+                        : "bg-red-50/35 hover:bg-red-50/60"
+                    }
+                  >
                     <td className="px-4 py-3">
                       <div className="flex items-center gap-3">
                         <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-white p-1">
@@ -780,6 +940,33 @@ export function ProductsManagerClient({
                     </td>
                     <td className="px-3 py-3 text-center font-mono font-bold text-[#004C97]">
                       {p.accessoryIds.length} PK
+                    </td>
+                    <td className="px-3 py-3 text-center">
+                      <button
+                        type="button"
+                        disabled={togglingActiveId === p.id}
+                        onClick={() => handleToggleProfileActiveInline(p)}
+                        className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                          p.isActive
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                            : "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                        }`}
+                        title={
+                          p.isActive
+                            ? "Đang hiển thị trên web — Bấm để ẩn khi hết kho"
+                            : "Đang ẩn (hết kho) — Bấm để mở bán lại"
+                        }
+                      >
+                        {p.isActive ? (
+                          <>
+                            <Eye className="h-3 w-3" /> Đang hiện
+                          </>
+                        ) : (
+                          <>
+                            <EyeOff className="h-3 w-3" /> Đang ẩn
+                          </>
+                        )}
+                      </button>
                     </td>
                     <td className="px-3 py-3 text-center">
                       <button
@@ -839,12 +1026,20 @@ export function ProductsManagerClient({
                   <th className="px-3 py-3">Nhóm</th>
                   <th className="px-3 py-3">Hệ tương thích</th>
                   <th className="px-3 py-3">Vật liệu / ĐVT</th>
+                  <th className="px-3 py-3 text-center">Hiển thị (Kho)</th>
                   <th className="px-4 py-3 text-right">Thao tác</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
                 {filteredAccessories.map((acc) => (
-                  <tr key={acc.id} className="hover:bg-slate-50/80">
+                  <tr
+                    key={acc.id}
+                    className={
+                      acc.isActive
+                        ? "hover:bg-slate-50/80"
+                        : "bg-red-50/35 hover:bg-red-50/60"
+                    }
+                  >
                     <td className="px-4 py-3">
                       <div className="font-mono font-extrabold text-[#004C97]">
                         {acc.sku}
@@ -867,6 +1062,33 @@ export function ProductsManagerClient({
                       <div className="text-[11px] font-semibold text-slate-500">
                         ĐVT: {acc.unit}
                       </div>
+                    </td>
+                    <td className="px-3 py-3 text-center">
+                      <button
+                        type="button"
+                        disabled={togglingActiveId === acc.id}
+                        onClick={() => handleToggleAccessoryActiveInline(acc)}
+                        className={`inline-flex items-center gap-1 rounded-md border px-2.5 py-1 text-[11px] font-bold transition-colors cursor-pointer ${
+                          acc.isActive
+                            ? "border-emerald-200 bg-emerald-50 text-emerald-700 hover:bg-emerald-100"
+                            : "border-red-200 bg-red-50 text-red-700 hover:bg-red-100"
+                        }`}
+                        title={
+                          acc.isActive
+                            ? "Đang hiển thị — Bấm để ẩn khi hết kho"
+                            : "Đang ẩn — Bấm để hiển thị lại"
+                        }
+                      >
+                        {acc.isActive ? (
+                          <>
+                            <Eye className="h-3 w-3" /> Đang hiện
+                          </>
+                        ) : (
+                          <>
+                            <EyeOff className="h-3 w-3" /> Đang ẩn
+                          </>
+                        )}
+                      </button>
                     </td>
                     <td className="px-4 py-3 text-right">
                       <div className="inline-flex items-center gap-1.5">
@@ -1266,16 +1488,35 @@ export function ProductsManagerClient({
                 />
               </div>
 
-              <label className="inline-flex items-center gap-2 font-bold text-slate-800">
-                <input
-                  type="checkbox"
-                  checked={profileForm.isFeatured}
-                  onChange={(e) =>
-                    setProfileForm((p) => ({ ...p, isFeatured: e.target.checked }))
-                  }
-                />
-                Hiển thị trong nhóm sản phẩm nổi bật trên Trang chủ
-              </label>
+              <div className="flex flex-wrap items-center gap-x-6 gap-y-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5">
+                <label className="inline-flex cursor-pointer items-center gap-2 font-bold text-slate-800">
+                  <input
+                    type="checkbox"
+                    checked={profileForm.isActive}
+                    onChange={(e) =>
+                      setProfileForm((p) => ({
+                        ...p,
+                        isActive: e.target.checked,
+                      }))
+                    }
+                  />
+                  Hiển thị trên website (bỏ tích để ẩn khi hết kho)
+                </label>
+
+                <label className="inline-flex cursor-pointer items-center gap-2 font-bold text-slate-800">
+                  <input
+                    type="checkbox"
+                    checked={profileForm.isFeatured}
+                    onChange={(e) =>
+                      setProfileForm((p) => ({
+                        ...p,
+                        isFeatured: e.target.checked,
+                      }))
+                    }
+                  />
+                  Hiển thị trong nhóm sản phẩm nổi bật trên Trang chủ
+                </label>
+              </div>
 
               {/* SEO Metadata & Live Google SERP Preview */}
               {(() => {
@@ -1675,6 +1916,17 @@ export function ProductsManagerClient({
                   className="w-full rounded-lg border border-slate-300 p-2.5 text-xs"
                 />
               </div>
+
+              <label className="inline-flex cursor-pointer items-center gap-2 rounded-lg border border-slate-200 bg-slate-50 px-3.5 py-2.5 font-bold text-slate-800">
+                <input
+                  type="checkbox"
+                  checked={accForm.isActive}
+                  onChange={(e) =>
+                    setAccForm((a) => ({ ...a, isActive: e.target.checked }))
+                  }
+                />
+                Hiển thị phụ kiện trên website (bỏ tích để tạm ẩn khi hết kho)
+              </label>
             </div>
 
             <div className="flex items-center justify-end gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3.5">

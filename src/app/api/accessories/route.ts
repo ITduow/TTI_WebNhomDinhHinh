@@ -10,7 +10,7 @@ export async function GET(request: NextRequest) {
     const series = searchParams.get("series")?.trim();
     const slot = searchParams.get("slot")?.trim();
 
-    const where: Prisma.AccessoryWhereInput = {};
+    const where: Prisma.AccessoryWhereInput = { isActive: true };
 
     if (category) {
       where.category = category;

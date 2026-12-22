@@ -36,12 +36,12 @@ export const aluminumProfileSchema = z.object({
   sku: z.string().trim().min(2).max(50),
   slug: z.string().trim().min(2).max(120),
   name: z.string().trim().min(3).max(180),
-  series: z.enum(["15", "20", "30", "40", "45", "50", "60", "80"]),
+  series: z.enum(["15", "20", "30", "40", "45", "50", "60", "80", "khac"]),
   loadGrade: z.string().trim().min(1).max(30).default("Standard"),
   widthMm: z.coerce.number().positive(),
   heightMm: z.coerce.number().positive(),
-  slotWidthMm: z.coerce.number().int().refine((v) => [6, 8, 10].includes(v), {
-    message: "Kích thước rãnh phải là 6, 8 hoặc 10mm",
+  slotWidthMm: z.coerce.number().int().refine((v) => [0, 6, 8, 10].includes(v), {
+    message: "Kích thước rãnh phải là 0, 6, 8 hoặc 10mm",
   }),
   wallThicknessMm: z.coerce.number().positive(),
   weightPerMeterKg: z.coerce.number().positive(),
@@ -55,6 +55,7 @@ export const aluminumProfileSchema = z.object({
   metaTitle: z.string().max(160).optional().nullable(),
   metaDescription: z.string().max(320).optional().nullable(),
   isFeatured: z.boolean().default(false),
+  isActive: z.boolean().default(true),
   accessoryIds: z.array(z.string()).optional(),
 });
 
@@ -76,6 +77,7 @@ export const accessorySchema = z.object({
   unit: z.enum(["Cái", "Bộ", "Mét"]).default("Cái"),
   image: z.string().optional().nullable(),
   description: z.string().optional().nullable(),
+  isActive: z.boolean().default(true),
 });
 
 export const adminLoginSchema = z.object({

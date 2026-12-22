@@ -11,7 +11,7 @@ export async function GET(request: NextRequest) {
     const grade = searchParams.get("grade")?.trim();
     const featured = searchParams.get("featured");
 
-    const where: Prisma.AluminumProfileWhereInput = {};
+    const where: Prisma.AluminumProfileWhereInput = { isActive: true };
 
     if (series) {
       where.series = series;

@@ -4,7 +4,7 @@ import type { Prisma } from "@prisma/client";
 export async function getFeaturedProfiles(limit = 8) {
   try {
     return await prisma.aluminumProfile.findMany({
-      where: { isFeatured: true },
+      where: { isFeatured: true, isActive: true },
       take: limit,
       orderBy: [{ series: "asc" }, { widthMm: "asc" }, { sku: "asc" }],
     });
@@ -20,7 +20,7 @@ export async function getProfilesFiltered(filters: {
   q?: string;
 }) {
   try {
-    const where: Prisma.AluminumProfileWhereInput = {};
+    const where: Prisma.AluminumProfileWhereInput = { isActive: true };
     if (filters.series) where.series = filters.series;
     if (filters.slot && !Number.isNaN(filters.slot)) {
       where.slotWidthMm = filters.slot;
@@ -46,6 +46,7 @@ export async function getProfilesFiltered(filters: {
 export async function getAllProfilesLight() {
   try {
     return await prisma.aluminumProfile.findMany({
+      where: { isActive: true },
       orderBy: [{ series: "asc" }, { widthMm: "asc" }, { sku: "asc" }],
       select: {
         id: true,
@@ -65,10 +66,13 @@ export async function getAllProfilesLight() {
 
 export async function getProfileBySlug(slug: string) {
   try {
-    return await prisma.aluminumProfile.findUnique({
-      where: { slug },
+    return await prisma.aluminumProfile.findFirst({
+      where: { slug, isActive: true },
       include: {
         accessories: {
+          where: {
+            accessory: { isActive: true },
+          },
           include: {
             accessory: true,
           },
@@ -91,6 +95,7 @@ export async function getRelatedProfilesInSeries(
       where: {
         series,
         id: { not: excludeId },
+        isActive: true,
       },
       orderBy: [{ widthMm: "asc" }, { heightMm: "asc" }, { sku: "asc" }],
     });
@@ -113,6 +118,7 @@ export async function getRelatedProfilesInSeries(
       where: {
         id: { notIn: Array.from(existingIds) },
         isFeatured: true,
+        isActive: true,
       },
       take: limit - sorted.length,
       orderBy: [{ series: "asc" }, { sku: "asc" }],
@@ -132,7 +138,7 @@ export async function getAccessoriesFiltered(filters: {
   limit?: number;
 }) {
   try {
-    const where: Prisma.AccessoryWhereInput = {};
+    const where: Prisma.AccessoryWhereInput = { isActive: true };
     if (filters.category) where.category = filters.category;
     if (filters.series) where.compatibleSeries = { has: filters.series };
     if (filters.slot && !Number.isNaN(filters.slot)) {

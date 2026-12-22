@@ -37,6 +37,7 @@ model AluminumProfile {
   metaTitle         String?
   metaDescription   String?
   isFeatured        Boolean            @default(false)
+  isActive          Boolean            @default(true)
   createdAt         DateTime           @default(now())
   updatedAt         DateTime           @updatedAt
 
@@ -46,6 +47,7 @@ model AluminumProfile {
   @@index([slotWidthMm])
   @@index([loadGrade])
   @@index([isFeatured])
+  @@index([isActive])
 }
 
 model Accessory {
@@ -60,6 +62,7 @@ model Accessory {
   unit                  String             @default("Cái") // "Cái" | "Bộ" | "Mét"
   image                 String?
   description           String?
+  isActive              Boolean            @default(true)
   createdAt             DateTime           @default(now())
   updatedAt             DateTime           @updatedAt
 
@@ -67,6 +70,7 @@ model Accessory {
 
   @@index([category])
   @@index([compatibleSlotWidthMm])
+  @@index([isActive])
 }
 
 model ProfileAccessory {

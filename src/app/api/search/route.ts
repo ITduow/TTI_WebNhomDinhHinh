@@ -8,7 +8,7 @@ export async function GET(request: NextRequest) {
 
     if (!rawQ) {
       const featured = await prisma.aluminumProfile.findMany({
-        where: { isFeatured: true },
+        where: { isFeatured: true, isActive: true },
         take: 6,
         orderBy: { series: "asc" },
         select: {
@@ -39,18 +39,21 @@ export async function GET(request: NextRequest) {
 
     const [profiles, accessories] = await Promise.all([
       prisma.aluminumProfile.findMany({
-        where: slotFilter
-          ? { slotWidthMm: slotFilter }
-          : seriesFilter
-          ? { series: seriesFilter }
-          : {
-              OR: [
-                { sku: { contains: rawQ, mode: "insensitive" } },
-                { name: { contains: rawQ, mode: "insensitive" } },
-                { series: { equals: rawQ } },
-                { loadGrade: { equals: rawQ, mode: "insensitive" } },
-              ],
-            },
+        where: {
+          isActive: true,
+          ...(slotFilter
+            ? { slotWidthMm: slotFilter }
+            : seriesFilter
+            ? { series: seriesFilter }
+            : {
+                OR: [
+                  { sku: { contains: rawQ, mode: "insensitive" } },
+                  { name: { contains: rawQ, mode: "insensitive" } },
+                  { series: { equals: rawQ } },
+                  { loadGrade: { equals: rawQ, mode: "insensitive" } },
+                ],
+              }),
+        },
         take: 8,
         orderBy: [{ isFeatured: "desc" }, { series: "asc" }, { sku: "asc" }],
         select: {
@@ -66,15 +69,18 @@ export async function GET(request: NextRequest) {
         },
       }),
       prisma.accessory.findMany({
-        where: slotFilter
-          ? { compatibleSlotWidthMm: slotFilter }
-          : {
-              OR: [
-                { sku: { contains: rawQ, mode: "insensitive" } },
-                { name: { contains: rawQ, mode: "insensitive" } },
-                { category: { contains: normalized, mode: "insensitive" } },
-              ],
-            },
+        where: {
+          isActive: true,
+          ...(slotFilter
+            ? { compatibleSlotWidthMm: slotFilter }
+            : {
+                OR: [
+                  { sku: { contains: rawQ, mode: "insensitive" } },
+                  { name: { contains: rawQ, mode: "insensitive" } },
+                  { category: { contains: normalized, mode: "insensitive" } },
+                ],
+              }),
+        },
         take: 4,
         orderBy: { name: "asc" },
         select: {

@@ -57,6 +57,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   try {
     const profiles = await prisma.aluminumProfile.findMany({
+      where: { isActive: true },
       select: {
         slug: true,
         updatedAt: true,
