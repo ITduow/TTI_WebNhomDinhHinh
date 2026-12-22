@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 180" fill="none">
+  <rect width="240" height="180" fill="#F8FAFC"/>
+  <g stroke="#E2E8F0" stroke-width="1">
+    <path d="M0 30H240M0 60H240M0 90H240M0 120H240M0 150H240M40 0V180M80 0V180M120 0V180M160 0V180M200 0V180"/>
+  </g>
+  <g transform="translate(40,38)">
+    <rect x="10" y="14" width="60" height="72" rx="4" fill="#CBD5E1" stroke="#0F4C81" stroke-width="2.2"/>
+    <rect x="90" y="14" width="60" height="72" rx="4" fill="#CBD5E1" stroke="#0F4C81" stroke-width="2.2"/>
+    <rect x="70" y="10" width="20" height="80" rx="5" fill="#0F4C81" stroke="#0F172A" stroke-width="2"/>
+    <circle cx="38" cy="34" r="7" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+    <circle cx="38" cy="66" r="7" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+    <circle cx="122" cy="34" r="7" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+    <circle cx="122" cy="66" r="7" fill="#FFFFFF" stroke="#334155" stroke-width="2"/>
+    <line x1="70" y1="36" x2="90" y2="36" stroke="#FFFFFF" stroke-width="1.5"/>
+    <line x1="70" y1="64" x2="90" y2="64" stroke="#FFFFFF" stroke-width="1.5"/>
+  </g>
+  <text x="12" y="166" font-family="monospace" font-size="11" fill="#475569">ALUMINUM HINGE 180° / BẢN LỀ NHÔM</text>
+</svg>

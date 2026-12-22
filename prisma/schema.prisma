@@ -1,0 +1,142 @@
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "linux-musl-openssl-3.0.x", "debian-openssl-3.0.x"]
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum QuoteStatus {
+  NEW
+  QUOTED
+  WON
+  CANCELLED
+}
+
+model AluminumProfile {
+  id                String             @id @default(cuid())
+  sku               String             @unique
+  slug              String             @unique
+  name              String
+  series            String             // "15" | "20" | "30" | "40" | "45" | "50" | "60" | "80"
+  loadGrade         String             @default("Standard") // "A" | "AB" | "B" | "H" | "Standard"
+  widthMm           Float
+  heightMm          Float
+  slotWidthMm       Int                // 6 | 8 | 10
+  wallThicknessMm   Float
+  weightPerMeterKg  Float
+  standardLengthM   Float              @default(6)
+  alloy             String             @default("6063-T5")
+  surfaceFinish     String             @default("Anode mờ bạc")
+  images            String[]
+  crossSectionImage String?
+  cadFileUrl        String?
+  description       String?
+  metaTitle         String?
+  metaDescription   String?
+  isFeatured        Boolean            @default(false)
+  createdAt         DateTime           @default(now())
+  updatedAt         DateTime           @updatedAt
+
+  accessories       ProfileAccessory[]
+
+  @@index([series])
+  @@index([slotWidthMm])
+  @@index([loadGrade])
+  @@index([isFeatured])
+}
+
+model Accessory {
+  id                    String             @id @default(cuid())
+  sku                   String             @unique
+  slug                  String             @unique
+  name                  String
+  category              String             // "con-truot" | "ke-goc" | "nep-ranh" | "ban-le" | "nap-bit" | "chan-tang-chinh"
+  compatibleSeries      String[]
+  compatibleSlotWidthMm Int?
+  material              String
+  unit                  String             @default("Cái") // "Cái" | "Bộ" | "Mét"
+  image                 String?
+  description           String?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  profiles              ProfileAccessory[]
+
+  @@index([category])
+  @@index([compatibleSlotWidthMm])
+}
+
+model ProfileAccessory {
+  profileId   String
+  accessoryId String
+  createdAt   DateTime        @default(now())
+
+  profile     AluminumProfile @relation(fields: [profileId], references: [id], onDelete: Cascade)
+  accessory   Accessory       @relation(fields: [accessoryId], references: [id], onDelete: Cascade)
+
+  @@id([profileId, accessoryId])
+  @@index([accessoryId])
+}
+
+model QuoteRequest {
+  id                String      @id @default(cuid())
+  quoteCode         String      @unique
+  customerName      String
+  companyName       String?
+  phone             String
+  email             String?
+  shippingAddress   String?
+  note              String?
+  internalNote      String?
+  quotedBy          String?
+  attachmentUrl     String?
+  status            QuoteStatus @default(NEW)
+  totalMeters       Float       @default(0)
+  estimatedWeightKg Float       @default(0)
+  vatRate           Int         @default(8)
+  shippingFeeVnd    Int         @default(0)
+  discountVnd       Int         @default(0)
+  grandTotalVnd     Int         @default(0)
+  createdAt         DateTime    @default(now())
+  updatedAt         DateTime    @updatedAt
+
+  items             QuoteItem[]
+
+  @@index([status])
+  @@index([createdAt])
+}
+
+model QuoteItem {
+  id                String       @id @default(cuid())
+  quoteRequestId    String
+  itemType          String       @default("PROFILE") // "PROFILE" | "ACCESSORY"
+  profileSku        String
+  profileName       String?
+  cutLengthMm       Int          @default(0)
+  quantity          Int
+  unit              String       @default("Đoạn")
+  machiningNote     String?
+  totalMeters       Float        @default(0)
+  estimatedWeightKg Float        @default(0)
+  pricingMode       String       @default("PER_METER") // "PER_METER" | "PER_KG" | "PER_UNIT"
+  unitPriceVnd      Int          @default(0)
+  machiningFeeVnd   Int          @default(0)
+  lineTotalVnd      Int          @default(0)
+
+  quoteRequest      QuoteRequest @relation(fields: [quoteRequestId], references: [id], onDelete: Cascade)
+
+  @@index([quoteRequestId])
+}
+
+model AdminUser {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  passwordHash String
+  name         String   @default("Quản trị viên TTI")
+  role         String   @default("ADMIN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
