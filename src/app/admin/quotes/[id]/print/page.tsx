@@ -364,18 +364,38 @@ export default async function AdminQuotePrintPage({
                                 [{bar.cuts.join(" + ")}] mm • Dư {bar.leftoverMm}mm
                               </span>
                             </div>
-                            <div className="mt-1 flex h-5 w-full overflow-hidden rounded border border-slate-400 bg-slate-100">
+                            <div className="mt-1 flex h-5 w-full overflow-hidden rounded border border-slate-400 bg-white">
                               {bar.cuts.map((c, idx) => (
                                 <div
                                   key={idx}
                                   style={{
                                     width: `${(c / bar.standardLengthMm) * 100}%`,
                                   }}
-                                  className="flex items-center justify-center border-r border-white bg-[#004C97] font-mono text-[9px] font-bold text-white"
+                                  className={`flex items-center justify-center border-r-2 border-white font-mono text-[9px] font-bold text-white ${
+                                    idx % 2 === 0 ? "bg-[#004C97]" : "bg-[#1B75D0]"
+                                  }`}
                                 >
                                   {c}
                                 </div>
                               ))}
+                              {bar.leftoverMm > 0 && (
+                                <div
+                                  style={{
+                                    width: `${(bar.leftoverMm / bar.standardLengthMm) * 100}%`,
+                                    backgroundImage:
+                                      bar.leftoverMm >= 1000
+                                        ? "repeating-linear-gradient(-45deg, #FEE2E2, #FEE2E2 6px, #FECACA 6px, #FECACA 12px)"
+                                        : "repeating-linear-gradient(-45deg, #FEF3C7, #FEF3C7 6px, #FDE68A 6px, #FDE68A 12px)",
+                                  }}
+                                  className={`flex flex-1 items-center justify-center border-l font-mono text-[9px] font-extrabold ${
+                                    bar.leftoverMm >= 1000
+                                      ? "border-red-400 text-red-800"
+                                      : "border-amber-400 text-amber-900"
+                                  }`}
+                                >
+                                  {bar.leftoverMm >= 500 ? `Dư ${bar.leftoverMm}` : ""}
+                                </div>
+                              )}
                             </div>
                           </div>
                         ))}
