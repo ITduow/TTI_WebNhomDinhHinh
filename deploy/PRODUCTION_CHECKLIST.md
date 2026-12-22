@@ -13,10 +13,10 @@ openssl rand -hex 32
 - `ADMIN_PASSWORD`: mật khẩu ban đầu (sau khi đăng nhập, đổi ngay trong `/admin/settings`).
 - `COOKIE_SECURE=true` (mặc định khi chạy sau HTTPS).
 
-## 2. Khởi chạy Docker Compose & Đồng bộ 95 mã nhôm
+## 2. Khởi chạy Docker Compose & Đồng bộ 87 mã nhôm
 ```bash
 docker compose up -d --build
-docker exec -it tti-nhom-web npx prisma db push
+docker exec -it tti-nhom-web node ./node_modules/prisma/build/index.js db push
 docker exec -it tti-nhom-web node prisma-dist/seed.js
 ```
 
