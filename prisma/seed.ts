@@ -7,30 +7,6 @@ const prisma = new PrismaClient();
 const PROFILES_SEED = [
   // HỆ 15
   {
-    sku: "14x25",
-    slug: "nhom-dinh-hinh-14x25",
-    name: "Nhôm Định Hình 14x25",
-    series: "15",
-    loadGrade: "Standard",
-    widthMm: 14,
-    heightMm: 25,
-    slotWidthMm: 6,
-    wallThicknessMm: 1.2,
-    weightPerMeterKg: 0.42,
-    standardLengthM: 6,
-    alloy: "6063-T5",
-    surfaceFinish: "Anode mờ bạc",
-    images: ["/images/profiles/14x25/photo.jpg", "/images/profiles/14x25/section.png"],
-    crossSectionImage: "/images/profiles/14x25/drawing.png",
-    cadFileUrl: null,
-    description:
-      "Thanh nhôm định hình biên dạng mỏng 14x25 hệ 15, dùng làm nẹp viền, khung cửa bảo vệ nhẹ, gá cảm biến và bảng thông tin nhà xưởng.",
-    metaTitle: "Nhôm Định Hình 14x25 Hệ 15 | Hợp Kim 6063-T5 | TTI Việt Nam",
-    metaDescription:
-      "Thông số kỹ thuật nhôm định hình 14x25 rãnh 6mm, hợp kim 6063-T5 anode mờ bạc. Hỗ trợ cắt theo quy cách tại Biên Hòa, Đồng Nai.",
-    isFeatured: false,
-  },
-  {
     sku: "15x30",
     slug: "nhom-dinh-hinh-15x30",
     name: "Nhôm Định Hình 15x30",
@@ -203,30 +179,6 @@ const PROFILES_SEED = [
     isFeatured: true,
   },
   {
-    sku: "30x30H",
-    slug: "nhom-dinh-hinh-30x30h",
-    name: "Nhôm Định Hình 30x30H",
-    series: "30",
-    loadGrade: "H",
-    widthMm: 30,
-    heightMm: 30,
-    slotWidthMm: 8,
-    wallThicknessMm: 2.0,
-    weightPerMeterKg: 0.95,
-    standardLengthM: 6,
-    alloy: "6063-T5",
-    surfaceFinish: "Anode mờ bạc",
-    images: ["/images/profiles/30x30h/photo.png", "/images/profiles/30x30h/section.png"],
-    crossSectionImage: "/images/profiles/30x30h/drawing.png",
-    cadFileUrl: null,
-    description:
-      "Nhôm định hình 30x30H bản chịu tải cao (Heavy Duty) dày 2.0mm, mặt cắt gân tăng cứng lớn cho khung máy CNC mini, băng tải và cơ cấu robot nhỏ.",
-    metaTitle: "Nhôm Định Hình 30x30H Chịu Tải Nặng | 6063-T5 | TTI Việt Nam",
-    metaDescription:
-      "Nhôm định hình 30x30H hệ 30 chịu tải cao, dày 2.0mm, ~0.95 kg/m, rãnh 8mm. Nhận cắt và gia công CNC chính xác tại TTI Việt Nam.",
-    isFeatured: false,
-  },
-  {
     sku: "30x60A",
     slug: "nhom-dinh-hinh-30x60a",
     name: "Nhôm Định Hình 30x60A",
@@ -248,30 +200,6 @@ const PROFILES_SEED = [
     metaTitle: "Nhôm Định Hình 30x60A Rãnh 8mm | 6063-T5 | TTI Việt Nam",
     metaDescription:
       "Nhôm định hình 30x60A hệ 30 rãnh 8mm, dày 1.5mm, ~1.25 kg/m. Đặt cắt theo bảng quy cách trực tuyến tại TTI Việt Nam.",
-    isFeatured: false,
-  },
-  {
-    sku: "30x60AB",
-    slug: "nhom-dinh-hinh-30x60ab",
-    name: "Nhôm Định Hình 30x60AB",
-    series: "30",
-    loadGrade: "AB",
-    widthMm: 30,
-    heightMm: 60,
-    slotWidthMm: 8,
-    wallThicknessMm: 1.65,
-    weightPerMeterKg: 1.32,
-    standardLengthM: 6,
-    alloy: "6063-T5",
-    surfaceFinish: "Anode mờ bạc",
-    images: ["/images/profiles/30x60ab/photo.png", "/images/profiles/30x60ab/section.png"],
-    crossSectionImage: "/images/profiles/30x60ab/drawing.png",
-    cadFileUrl: null,
-    description:
-      "Nhôm định hình 30x60AB độ cứng trung bình cao, ổn định kích thước tốt cho hệ thống khung băng tải PVC nhẹ và bàn lắp ráp linh kiện.",
-    metaTitle: "Nhôm Định Hình 30x60AB Hệ 30 Rãnh 8mm | TTI Việt Nam",
-    metaDescription:
-      "Nhôm định hình 30x60AB dày 1.65mm, trọng lượng ~1.32 kg/m, hợp kim 6063-T5 anode mờ bạc. Báo giá B2B nhanh chóng.",
     isFeatured: false,
   },
   {
@@ -298,56 +226,8 @@ const PROFILES_SEED = [
       "Nhôm định hình 30x60B dày 1.8mm, ~1.41 kg/m, hợp kim 6063-T5 rãnh 8mm. Hỗ trợ cắt theo danh sách & cung cấp đầy đủ phụ kiện lắp ráp.",
     isFeatured: true,
   },
-  {
-    sku: "30x60H",
-    slug: "nhom-dinh-hinh-30x60h",
-    name: "Nhôm Định Hình 30x60H",
-    series: "30",
-    loadGrade: "H",
-    widthMm: 30,
-    heightMm: 60,
-    slotWidthMm: 8,
-    wallThicknessMm: 2.2,
-    weightPerMeterKg: 1.65,
-    standardLengthM: 6,
-    alloy: "6063-T5",
-    surfaceFinish: "Anode mờ bạc",
-    images: ["/images/profiles/30x60h/photo.png", "/images/profiles/30x60h/section.png"],
-    crossSectionImage: "/images/profiles/30x60h/drawing.png",
-    cadFileUrl: null,
-    description:
-      "Nhôm định hình 30x60H chịu tải nặng hệ 30, vách dày 2.2mm, chống võng tốt trên nhịp dài cho khung băng tải công nghiệp và giàn máy tự động.",
-    metaTitle: "Nhôm Định Hình 30x60H Chịu Tải Nặng | TTI Việt Nam",
-    metaDescription:
-      "Nhôm định hình 30x60H rãnh 8mm, dày 2.2mm, ~1.65 kg/m, hợp kim 6063-T5. Giao hàng nhanh khu công nghiệp Đồng Nai, Bình Dương, TP.HCM.",
-    isFeatured: false,
-  },
 
   // HỆ 40
-  {
-    sku: "40x40",
-    slug: "nhom-dinh-hinh-40x40",
-    name: "Nhôm Định Hình 40x40",
-    series: "40",
-    loadGrade: "Standard",
-    widthMm: 40,
-    heightMm: 40,
-    slotWidthMm: 8,
-    wallThicknessMm: 1.8,
-    weightPerMeterKg: 1.35,
-    standardLengthM: 6,
-    alloy: "6063-T5",
-    surfaceFinish: "Anode mờ bạc",
-    images: ["/images/profiles/40x40/photo.png", "/images/profiles/40x40/section.png"],
-    crossSectionImage: "/images/profiles/40x40/drawing.png",
-    cadFileUrl: null,
-    description:
-      "Nhôm định hình 40x40 tiêu chuẩn rãnh 8mm, độ cứng xoắn cao, lựa chọn chủ lực cho khung máy tự động hóa, chân băng tải, buồng an toàn robot và khung giá kệ tải trung.",
-    metaTitle: "Nhôm Định Hình 40x40 Hệ 40 Rãnh 8mm | 6063-T5 | TTI Việt Nam",
-    metaDescription:
-      "Nhôm định hình 40x40 rãnh 8mm, dày 1.8mm, ~1.35 kg/m, hợp kim 6063-T5 anode mờ bạc. Sẵn kho 6m, hỗ trợ cắt gia công chính xác.",
-    isFeatured: true,
-  },
   {
     sku: "40x40H",
     slug: "nhom-dinh-hinh-40x40h",
@@ -371,30 +251,6 @@ const PROFILES_SEED = [
     metaDescription:
       "Nhôm định hình 40x40H dày 2.4mm, trọng lượng 1.72 kg/m, rãnh 8mm. Nhập bảng cắt nhận báo giá nhanh từ TTI Việt Nam.",
     isFeatured: true,
-  },
-  {
-    sku: "40x60",
-    slug: "nhom-dinh-hinh-40x60",
-    name: "Nhôm Định Hình 40x60",
-    series: "40",
-    loadGrade: "Standard",
-    widthMm: 40,
-    heightMm: 60,
-    slotWidthMm: 8,
-    wallThicknessMm: 2.0,
-    weightPerMeterKg: 1.98,
-    standardLengthM: 6,
-    alloy: "6063-T5",
-    surfaceFinish: "Anode mờ bạc",
-    images: ["/images/profiles/40x60/photo.png", "/images/profiles/40x60/section.png"],
-    crossSectionImage: "/images/profiles/40x60/drawing.png",
-    cadFileUrl: null,
-    description:
-      "Nhôm định hình 40x60 hệ 40 rãnh 8mm, mô-men quán tính lớn theo phương đứng, lý tưởng cho khung băng tải tải trung bình và trụ đứng máy kiểm tra.",
-    metaTitle: "Nhôm Định Hình 40x60 Rãnh 8mm | 6063-T5 | TTI Việt Nam",
-    metaDescription:
-      "Nhôm định hình 40x60 dày 2.0mm, ~1.98 kg/m, hợp kim 6063-T5. Cắt chính xác theo bản vẽ kỹ thuật.",
-    isFeatured: false,
   },
   {
     sku: "40x80H",
@@ -471,56 +327,6 @@ const PROFILES_SEED = [
     metaDescription:
       "Nhôm định hình 50x50 hệ 50 rãnh 10mm, dày 2.2mm, ~2.15 kg/m. Đặt cắt chính xác tại kho TTI Việt Nam.",
     isFeatured: false,
-  },
-  {
-    sku: "60x60B",
-    slug: "nhom-dinh-hinh-60x60b",
-    name: "Nhôm Định Hình 60x60B",
-    series: "60",
-    loadGrade: "B",
-    widthMm: 60,
-    heightMm: 60,
-    slotWidthMm: 8,
-    wallThicknessMm: 2.3,
-    weightPerMeterKg: 2.75,
-    standardLengthM: 6,
-    alloy: "6063-T5",
-    surfaceFinish: "Anode mờ bạc",
-    images: ["/images/profiles/60x60b/photo.png", "/images/profiles/60x60b/section.png"],
-    crossSectionImage: "/images/profiles/60x60b/drawing.png",
-    cadFileUrl: null,
-    description:
-      "Nhôm định hình 60x60B kết cấu vuông chịu tải lớn, thích hợp làm trụ đứng băng tải nặng, khung máy đóng gói công suất lớn và sàn thao tác kỹ thuật.",
-    metaTitle: "Nhôm Định Hình 60x60B Hệ 60 | 6063-T5 | TTI Việt Nam",
-    metaDescription:
-      "Nhôm định hình 60x60B dày 2.3mm, ~2.75 kg/m, hợp kim 6063-T5 anode mờ bạc. Báo giá B2B cạnh tranh từ TTI Việt Nam.",
-    isFeatured: false,
-  },
-
-  // HỆ 80
-  {
-    sku: "80x80",
-    slug: "nhom-dinh-hinh-80x80",
-    name: "Nhôm Định Hình 80x80",
-    series: "80",
-    loadGrade: "H",
-    widthMm: 80,
-    heightMm: 80,
-    slotWidthMm: 8,
-    wallThicknessMm: 2.5,
-    weightPerMeterKg: 4.76,
-    standardLengthM: 6,
-    alloy: "6063-T5",
-    surfaceFinish: "Anode mờ bạc",
-    images: ["/images/profiles/80x80/photo.png", "/images/profiles/80x80/section.png"],
-    crossSectionImage: "/images/profiles/80x80/drawing.png",
-    cadFileUrl: null,
-    description:
-      "Nhôm định hình 80x80 hạng nặng với 8 rãnh T chuẩn 8mm, vách dày 2.5mm, trọng lượng ~4.76 kg/m, hợp kim 6063-T5. Chuyên dùng cho chân máy CNC, bệ robot công nghiệp và khung máy tải trọng lớn.",
-    metaTitle: "Nhôm Định Hình 80x80 Dày 2.5mm | 4.76 kg/m | TTI Việt Nam",
-    metaDescription:
-      "Nhôm định hình 80x80 dày 2.5mm, ~4.76 kg/m, hợp kim 6063-T5 chịu tải nặng. Hỗ trợ cắt chính xác & giao hàng công trình toàn quốc.",
-    isFeatured: true,
   },
 ];
 
@@ -779,24 +585,51 @@ async function main() {
   });
   console.log(`✅ Admin user ready: ${adminEmail}`);
 
-  // 2. Seed Aluminum Profiles (Original 21 TTI SKUs synced with Excel weights + 74 new Excel SKUs = 95 SKUs)
+  // 2. Seed Aluminum Profiles — STRICTLY the exact 87 SKUs from Excel (13 overlapping + 74 Excel new = 87 SKUs)
+  const FEATURED_EXCEL_SKUS = new Set([
+    "20x20",
+    "30x30B",
+    "30x60B",
+    "40x40B",
+    "40x40H",
+    "40x80H",
+    "45x45",
+    "80x80H2.5",
+  ]);
+
   const mergedProfiles = [
     ...PROFILES_SEED.map((p) => {
       const sync = EXCEL_WEIGHT_SYNC[p.sku];
-      if (!sync) return p;
       return {
         ...p,
-        weightPerMeterKg: sync.weightPerMeterKg,
-        ...(sync.updateImages && sync.images.length > 0
+        ...(sync
           ? {
-              images: sync.images,
-              crossSectionImage: sync.crossSectionImage,
+              weightPerMeterKg: sync.weightPerMeterKg,
+              ...(sync.updateImages && sync.images.length > 0
+                ? {
+                    images: sync.images,
+                    crossSectionImage: sync.crossSectionImage,
+                  }
+                : {}),
             }
           : {}),
+        isFeatured: FEATURED_EXCEL_SKUS.has(p.sku),
       };
     }),
-    ...EXCEL_NEW_PROFILES,
+    ...EXCEL_NEW_PROFILES.map((p) => ({
+      ...p,
+      isFeatured: FEATURED_EXCEL_SKUS.has(p.sku),
+    })),
   ];
+
+  // Remove any legacy SKUs not present in the 87-item Excel catalog
+  const validSkus = mergedProfiles.map((p) => p.sku);
+  const removed = await prisma.aluminumProfile.deleteMany({
+    where: { sku: { notIn: validSkus } },
+  });
+  if (removed.count > 0) {
+    console.log(`🧹 Đã xóa ${removed.count} mã nhôm ngoài danh mục Excel.`);
+  }
 
   const createdProfiles = [];
   for (const profile of mergedProfiles) {
@@ -910,14 +743,14 @@ async function main() {
             },
             {
               itemType: "PROFILE",
-              profileSku: "40x40",
-              profileName: "Nhôm Định Hình 40x40",
+              profileSku: "40x40B",
+              profileName: "Nhôm Định Hình 40x40B",
               cutLengthMm: 1450,
               quantity: 16,
               unit: "Đoạn",
               machiningNote: "Khoan lỗ 8mm cách đầu 20mm",
               totalMeters: 23.2,
-              estimatedWeightKg: 31.32,
+              estimatedWeightKg: 37.49,
             },
             {
               itemType: "ACCESSORY",

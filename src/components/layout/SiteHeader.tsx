@@ -48,23 +48,23 @@ const MEGA_SERIES = [
   {
     code: "15-20",
     label: "Hệ 15 & Hệ 20",
-    meta: "Rãnh 6mm • 14x25, 15x30, 20x20, 20x40",
+    meta: "Rãnh 6mm • 10x30, 15x30, 20x20, 20x40",
     href: "/nhom-dinh-hinh/he-20",
     img: "/images/profiles/20x20/section.png",
   },
   {
     code: "30",
     label: "Hệ 30 Tiêu Chuẩn",
-    meta: "Rãnh 8mm • 30x30A/AB/B/H, 30x60B",
+    meta: "Rãnh 8mm • 30x30A/AB/B/H1.8, 30x60B",
     href: "/nhom-dinh-hinh/he-30",
     img: "/images/profiles/30x30b/section.png",
   },
   {
     code: "40",
     label: "Hệ 40 Tự Động Hóa",
-    meta: "Rãnh 8mm • 40x40, 40x40H, 40x60, 40x80H",
+    meta: "Rãnh 8mm • 40x40A/B/H, 40x60F, 40x80H",
     href: "/nhom-dinh-hinh/he-40",
-    img: "/images/profiles/40x40/section.png",
+    img: "/images/profiles/40x40b/section.png",
   },
   {
     code: "45-50",
@@ -76,9 +76,9 @@ const MEGA_SERIES = [
   {
     code: "60-80",
     label: "Hệ 60 & Hệ 80 Tải Nặng",
-    meta: "Rãnh 8mm • 60x60B, 80x80 (4.76 kg/m)",
+    meta: "Rãnh 8mm • 60x60, 60x60H, 80x80H2.5/H4.0",
     href: "/nhom-dinh-hinh/he-80",
-    img: "/images/profiles/80x80/section.png",
+    img: "/images/profiles/80x80h2-5/section.png",
   },
   {
     code: "khac",
@@ -476,7 +476,7 @@ export function SiteHeader() {
                     onClick={() => setOpenMenu(null)}
                     className="col-span-2 flex items-center justify-center gap-1.5 rounded-xl border border-dashed border-[#004C97]/40 bg-[#E6F0FA] p-2.5 text-xs font-bold text-[#004C97] hover:bg-[#D5E6F7]"
                   >
-                    Xem toàn bộ 95 mã nhôm định hình <ArrowRight className="h-3.5 w-3.5" />
+                    Xem toàn bộ 87 mã nhôm định hình <ArrowRight className="h-3.5 w-3.5" />
                   </Link>
                 </div>
               </div>
@@ -563,7 +563,7 @@ export function SiteHeader() {
           <div className="max-h-[calc(100dvh-105px)] overflow-y-auto border-t border-[#D8E1EC] bg-[#F4F7FB] px-3.5 py-4 lg:hidden">
             <div className="flex flex-col divide-y divide-slate-200 overflow-hidden rounded-xl border border-[#D8E1EC] bg-white">
               {[
-                { href: "/nhom-dinh-hinh", label: "Catalog 95 Mã Nhôm Định Hình" },
+                { href: "/nhom-dinh-hinh", label: "Catalog 87 Mã Nhôm Định Hình" },
                 { href: "/phu-kien", label: "Phụ Kiện Lắp Ráp Đồng Bộ" },
                 { href: "/bang-cat-bao-gia", label: "Công Cụ Bảng Cắt 1D & Báo Giá" },
                 { href: "/gioi-thieu", label: "Kho Xưởng Biên Hòa & Năng Lực" },
@@ -675,7 +675,7 @@ export function SiteHeader() {
 
             <div className="flex flex-wrap items-center gap-1.5 border-b border-slate-100 bg-[#F4F7FB] px-4 py-2 text-[11px]">
               <span className="font-semibold text-[#647082]">Tra nhanh:</span>
-              {["30x30B", "30x60B", "40x40", "45x45", "80x80", "rãnh 8"].map(
+              {["30x30B", "30x60B", "40x40B", "45x45", "80x80H2.5", "rãnh 8"].map(
                 (hint) => (
                   <button
                     key={hint}

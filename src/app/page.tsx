@@ -33,16 +33,16 @@ const HERO_SECTIONS = [
     image: "/images/profiles/30x30b/section.png",
   },
   {
-    sku: "40x40",
+    sku: "40x40B",
     slot: "Rãnh 8mm",
-    href: "/san-pham/nhom-dinh-hinh-40x40",
-    image: "/images/profiles/40x40/section.png",
+    href: "/san-pham/nhom-dinh-hinh-40x40b",
+    image: "/images/profiles/40x40b/section.png",
   },
   {
-    sku: "80x80",
+    sku: "80x80H2.5",
     slot: "Tải nặng",
-    href: "/san-pham/nhom-dinh-hinh-80x80",
-    image: "/images/profiles/80x80/section.png",
+    href: "/san-pham/nhom-dinh-hinh-80x80h2-5",
+    image: "/images/profiles/80x80h2-5/section.png",
   },
 ];
 
@@ -53,7 +53,7 @@ const SERIES_DIRECTORY = [
     title: "Hệ 15 & Hệ 20",
     use: "Khung bảo vệ nhẹ, máy in 3D, gá jig đo kiểm linh kiện.",
     href: "/nhom-dinh-hinh/he-20",
-    skus: ["14x25", "15x30", "20x20", "20x40", "20x60"],
+    skus: ["10x30", "15x30", "20x20", "20x40", "20x60"],
     image: "/images/profiles/20x20/section.png",
   },
   {
@@ -62,7 +62,7 @@ const SERIES_DIRECTORY = [
     title: "Hệ 30 Tiêu Chuẩn",
     use: "Bàn thao tác công nhân, vách phòng sạch, kệ để linh kiện.",
     href: "/nhom-dinh-hinh/he-30",
-    skus: ["30x30A", "30x30AB", "30x30B", "30x30H", "30x60B"],
+    skus: ["30x30A", "30x30AB", "30x30B", "30x30H1.8", "30x60B"],
     image: "/images/profiles/30x30b/section.png",
   },
   {
@@ -71,8 +71,8 @@ const SERIES_DIRECTORY = [
     title: "Hệ 40 Tự Động Hóa",
     use: "Khung máy tự động, chân băng tải, buồng an toàn robot.",
     href: "/nhom-dinh-hinh/he-40",
-    skus: ["40x40", "40x40H", "40x60", "40x80H"],
-    image: "/images/profiles/40x40/section.png",
+    skus: ["40x40A", "40x40B", "40x40H", "40x80H"],
+    image: "/images/profiles/40x40b/section.png",
   },
   {
     index: "04",
@@ -90,7 +90,7 @@ const SERIES_DIRECTORY = [
     use: "Chân máy CNC, bệ robot công nghiệp tải trọng lớn (đến 4.89 kg/m).",
     href: "/nhom-dinh-hinh/he-80",
     skus: ["60x60", "60x90B", "80x80H2.5", "80x80H4.0"],
-    image: "/images/profiles/80x80/section.png",
+    image: "/images/profiles/80x80h2-5/section.png",
   },
   {
     index: "06",
@@ -172,7 +172,7 @@ export default async function HomePage() {
                 href="/nhom-dinh-hinh"
                 className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-lg border border-[#C8D7E8] bg-white px-5 text-sm font-semibold text-[#002F6C] transition-colors hover:border-[#004C97] hover:bg-[#F4F7FB] sm:w-auto"
               >
-                Xem catalog 95+ mã
+                Xem catalog 87 mã
                 <ArrowRight className="h-4 w-4 text-[#0A6ED1]" />
               </Link>
             </div>
@@ -207,7 +207,7 @@ export default async function HomePage() {
                     Hệ 15 – 80
                   </div>
                   <div className="text-[10px] text-blue-100">
-                    95+ quy cách sẵn kho
+                    87 quy cách sẵn kho
                   </div>
                 </div>
                 <div>
@@ -276,7 +276,7 @@ export default async function HomePage() {
           {[
             {
               icon: Layers,
-              num: "95+",
+              num: "87",
               label: "Mã nhôm từ Hệ 15–80, Ống & Góc V",
             },
             {
@@ -330,7 +330,7 @@ export default async function HomePage() {
             href="/nhom-dinh-hinh"
             className="inline-flex items-center gap-1.5 rounded-lg border border-[#DCE5F0] bg-[#F4F7FB] px-3.5 py-2 text-xs font-semibold text-[#004C97] transition-colors hover:border-[#004C97] hover:bg-[#E6F0FA]"
           >
-            Mở toàn bộ danh mục 9 hệ (95+ mã) <ArrowRight className="h-3.5 w-3.5" />
+            Mở toàn bộ danh mục 9 hệ (87 mã) <ArrowRight className="h-3.5 w-3.5" />
           </Link>
         </div>
 

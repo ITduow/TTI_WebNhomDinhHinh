@@ -43,7 +43,7 @@ const WAREHOUSE_SLIDES: WarehouseSlide[] = [
     id: "bundles",
     src: "/images/factory/tti-pallet-bundles.jpg",
     tag: "Đóng gói PO",
-    title: "Bó nhôm 60x60B & 40x40 cắt lẻ ±0.5mm, bọc màng PE",
+    title: "Bó nhôm 60x60 & 40x40B cắt lẻ ±0.5mm, bọc màng PE",
     caption:
       "Mỗi quy cách cắt đều được quấn màng PE chống trầy lớp anode mờ bạc và ghi rõ mã PO, chiều dài cắt từng bó trước khi xuất kho.",
   },
@@ -69,7 +69,7 @@ const WAREHOUSE_SLIDES: WarehouseSlide[] = [
     tag: "Sẵn kho 6m",
     title: "Hệ giá kệ lưu kho cây nguyên 6m từ Hệ 15 đến Hệ 80",
     caption:
-      "Sẵn kho số lượng lớn 95+ quy cách nhôm 6063-T5 và phụ kiện rãnh 6/8/10mm, đáp ứng tiến độ gấp cho nhà máy tại các KCN.",
+      "Sẵn kho số lượng lớn 87 quy cách nhôm 6063-T5 và phụ kiện rãnh 6/8/10mm, đáp ứng tiến độ gấp cho nhà máy tại các KCN.",
   },
 ];
 
@@ -120,14 +120,14 @@ const QUICK_SPECS: QuickSpecRow[] = [
     app: "Dầm băng tải nhẹ",
   },
   {
-    sku: "40x40",
-    name: "Nhôm Định Hình 40x40",
-    slug: "nhom-dinh-hinh-40x40",
+    sku: "40x40B",
+    name: "Nhôm Định Hình 40x40B",
+    slug: "nhom-dinh-hinh-40x40b",
     series: "40",
     group: "40",
     slotWidthMm: 8,
-    wallThicknessMm: 1.8,
-    weightPerMeterKg: 1.35,
+    wallThicknessMm: 2.2,
+    weightPerMeterKg: 1.616,
     app: "Khung máy tự động",
   },
   {
@@ -191,7 +191,7 @@ const CAPABILITIES = [
   },
   {
     icon: Layers,
-    title: "Sẵn kho 95+ mã 6m",
+    title: "Sẵn kho 87 mã 6m",
     desc: "Hợp kim 6063-T5 anode mờ bạc, đủ phụ kiện rãnh 6 / 8 / 10mm.",
   },
   {

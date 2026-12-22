@@ -51,7 +51,7 @@ export const FACTORY_GALLERY_PHOTOS: FactoryPhotoItem[] = [
   {
     id: "pallet-bundles",
     src: "/images/factory/tti-pallet-bundles.jpg",
-    title: "Bó nhôm 60x60B & 40x40 cắt chính xác theo PO",
+    title: "Bó nhôm 60x60 & 40x40B cắt chính xác theo PO",
     caption:
       "Nhôm định hình cắt lẻ theo kích thước bản vẽ, quấn màng PE bảo vệ bề mặt anode và ghi rõ mã PO, quy cách từng bó.",
     category: "dong-goi-po",
@@ -161,8 +161,8 @@ export const SERIES_LIST = [
     label: "Hệ 15",
     title: "Nhôm Định Hình Hệ 15",
     slotLabel: "Rãnh 6mm",
-    summary: "Biên dạng mỏng 10x30, 14x25, 15x30, 15x60 cho nẹp khung nhẹ, gá cảm biến, dẫn hướng.",
-    skusPreview: ["10x30", "14x25", "15x30", "15x60"],
+    summary: "Biên dạng mỏng 10x30, 15x30, 15x60 cho nẹp khung nhẹ, gá cảm biến, dẫn hướng.",
+    skusPreview: ["10x30", "15x30", "15x60"],
   },
   {
     code: "20",
@@ -188,8 +188,8 @@ export const SERIES_LIST = [
     label: "Hệ 40",
     title: "Nhôm Định Hình Hệ 40",
     slotLabel: "Rãnh 8mm",
-    summary: "Đầy đủ 40x40, 40x60, 40x80 (A/B/C/D/F/G/H/K/L/HB-3mm), 40x120 cho khung máy tự động.",
-    skusPreview: ["40x40", "40x40B", "40x40H", "40x80B", "40x80H", "40x120"],
+    summary: "Đầy đủ 40x40, 40x60F, 40x80 (A/B/C/D/F/G/H/K/L/HB-3mm), 40x120 cho khung máy tự động.",
+    skusPreview: ["40x40A", "40x40B", "40x40H", "40x80B", "40x80H", "40x120"],
   },
   {
     code: "45",
@@ -216,7 +216,7 @@ export const SERIES_LIST = [
     title: "Nhôm Định Hình Hệ 60",
     slotLabel: "Rãnh 8mm",
     summary: "Kết cấu chịu tải lớn 60x60, 60x60H, 60x60HB-3mm, 62x62, 60x90B, 60x120B cho băng tải nặng.",
-    skusPreview: ["60x60", "60x60B", "60x60HB-3mm", "60x90B", "60x120B"],
+    skusPreview: ["60x60", "60x60H", "60x60HB-3mm", "60x90B", "60x120B"],
   },
   {
     code: "80",
@@ -225,7 +225,7 @@ export const SERIES_LIST = [
     title: "Nhôm Định Hình Hệ 80",
     slotLabel: "Rãnh 8mm",
     summary: "Nhôm chịu tải cực nặng 80x80 (H2.0 / H2.5 / H4.0 lên tới 4.89 kg/m) cho chân máy CNC, robot.",
-    skusPreview: ["80x80", "80x80H2.0", "80x80H2.5", "80x80H4.0"],
+    skusPreview: ["80x80H2.0", "80x80H2.5", "80x80H4.0"],
   },
   {
     code: "khac",

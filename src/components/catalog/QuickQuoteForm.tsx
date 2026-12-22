@@ -161,7 +161,7 @@ export function QuickQuoteForm() {
           required
           value={note}
           onChange={(e) => setNote(e.target.value)}
-          placeholder="VD: Cần 30x30B cắt 1200mm x 20 đoạn, 40x40 cắt 1500mm x 10 đoạn, kèm ke góc 3030 và con trượt bi rãnh 8..."
+          placeholder="VD: Cần 30x30B cắt 1200mm x 20 đoạn, 40x40B cắt 1500mm x 10 đoạn, kèm ke góc 3030 và con trượt bi rãnh 8..."
           className="w-full rounded border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#0F4C81] focus:outline-none focus:ring-2 focus:ring-[#0F4C81]/20"
         />
       </div>

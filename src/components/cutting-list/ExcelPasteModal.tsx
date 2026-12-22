@@ -18,7 +18,7 @@ interface ParsedRow {
 
 const SAMPLE_PASTE = `30x30B\t1200\t8\tTaro 2 đầu M8
 30x30B\t850\t6\tKhoan lỗ Ø6.5
-40x40\t1500\t4\tCắt góc 45°
+40x40B\t1500\t4\tCắt góc 45°
 40x80H\t2000\t2\t`;
 
 export function ExcelPasteModal({
@@ -165,7 +165,7 @@ export function ExcelPasteModal({
             rows={6}
             value={rawText}
             onChange={(e) => setRawText(e.target.value)}
-            placeholder={`30x30B\t1200\t8\tTaro 2 đầu M8\n40x40\t1500\t4\tKhoan lỗ Ø6.5`}
+            placeholder={`30x30B\t1200\t8\tTaro 2 đầu M8\n40x40B\t1500\t4\tKhoan lỗ Ø6.5`}
             className="w-full rounded-xl border border-slate-300 bg-slate-50 p-3 font-mono text-xs text-slate-900 focus:border-[#004C97] focus:bg-white focus:outline-none focus:ring-3 focus:ring-[#004C97]/15"
           />
 

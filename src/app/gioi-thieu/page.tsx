@@ -219,8 +219,8 @@ export default function AboutCompanyPage() {
                 Tại kho xưởng TTI, chúng tôi dự trữ sẵn đa dạng quy cách từ dòng
                 tiết diện nhẹ đến chịu tải nặng:{" "}
                 <strong className="font-mono text-[#004C97]">
-                  14x25, 15x30, 20x20, 20x40, 30x30A/AB/B/H, 30x60B, 40x40,
-                  40x40H, 40x80H, 45x45, 50x50, 60x60B và 80x80
+                  10x30, 15x30, 20x20, 20x40, 30x30A/AB/B/H1.8, 30x60B, 40x40B,
+                  40x40H, 40x80H, 45x45, 50x50, 60x60 và 80x80H2.5/H4.0
                 </strong>
                 . Đi kèm là đầy đủ hệ phụ kiện lắp ráp chuẩn rãnh 6mm, 8mm và
                 10mm như con trượt bi (<code>NV-30-M5</code>, M6/M8), ke góc
@@ -263,7 +263,7 @@ export default function AboutCompanyPage() {
             <div className="overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm sm:col-span-2">
               <img
                 src="/images/factory/tti-pallet-bundles.jpg"
-                alt="Bó nhôm định hình 60x60B cắt theo PO và đóng gói màng PE tại TTI Việt Nam"
+                alt="Bó nhôm định hình 60x60 & 40x40B cắt theo PO và đóng gói màng PE tại TTI Việt Nam"
                 className="h-60 w-full object-cover"
               />
               <div className="p-3.5 text-xs">
@@ -320,7 +320,7 @@ export default function AboutCompanyPage() {
                 icon: Layers,
                 img: "/images/factory/tti-racks-stock.jpg",
                 title: "1. Kho Sẵn Cây Nguyên 6m Đa Hệ",
-                desc: "Hệ thống giá kệ lưu kho phân khu rõ ràng từng mã (20x20, 30x30B, 40x40, 40x80B, 60x60B, 80x80) đảm bảo tiến độ cấp hàng gấp.",
+                desc: "Hệ thống giá kệ lưu kho phân khu rõ ràng từng mã (20x20, 30x30B, 40x40B, 40x80B, 60x60, 80x80H2.5) đảm bảo tiến độ cấp hàng gấp.",
               },
               {
                 icon: Ruler,

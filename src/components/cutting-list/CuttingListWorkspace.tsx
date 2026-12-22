@@ -62,10 +62,10 @@ const QUICK_POPULAR_SKUS = [
   "20x20",
   "30x30B",
   "30x60B",
-  "40x40",
+  "40x40B",
   "40x80H",
   "45x45",
-  "80x80",
+  "80x80H2.5",
 ];
 
 export function CuttingListWorkspace({

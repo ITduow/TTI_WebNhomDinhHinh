@@ -9,10 +9,10 @@ const QUICK_SKUS = [
   { label: "20x20", href: "/san-pham/nhom-dinh-hinh-20x20" },
   { label: "30x30B", href: "/san-pham/nhom-dinh-hinh-30x30b" },
   { label: "30x60B", href: "/san-pham/nhom-dinh-hinh-30x60b" },
-  { label: "40x40", href: "/san-pham/nhom-dinh-hinh-40x40" },
+  { label: "40x40B", href: "/san-pham/nhom-dinh-hinh-40x40b" },
   { label: "40x80H", href: "/san-pham/nhom-dinh-hinh-40x80h" },
   { label: "45x45", href: "/san-pham/nhom-dinh-hinh-45x45" },
-  { label: "80x80", href: "/san-pham/nhom-dinh-hinh-80x80" },
+  { label: "80x80H2.5", href: "/san-pham/nhom-dinh-hinh-80x80h2-5" },
 ];
 
 export function HeroSkuFinder() {
