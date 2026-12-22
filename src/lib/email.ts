@@ -148,7 +148,7 @@ export async function sendQuoteNotificationEmail(payload: QuoteEmailPayload) {
               <td style="padding:12px 8px;text-align:right;font-family:monospace;color:#0F4C81;">${formatNumber(payload.totalMeters, 2)} m</td>
               <td style="padding:12px 8px;text-align:right;font-family:monospace;">—</td>
               <td style="padding:12px 8px;text-align:right;font-family:monospace;color:#EA580C;">${formatNumber(payload.estimatedWeightKg, 2)} kg</td>
-              <td style="padding:12px 8px;font-size:11px;font-weight:400;color:#64748B;">*Chưa tính hao hụt mạch cắt 3-5mm</td>
+              <td style="padding:12px 8px;font-size:11px;font-weight:400;color:#64748B;">*Chưa tính hao hụt mạch cắt 5mm</td>
             </tr>
           </tfoot>
         </table>

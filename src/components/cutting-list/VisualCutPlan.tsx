@@ -15,12 +15,11 @@ const SEGMENT_COLORS = [
 
 export function VisualCutPlan({
   plans,
-  kerfMm,
-  onKerfChange,
+  kerfMm = 5,
   compact = false,
 }: {
   plans: SkuCutOptimization[];
-  kerfMm: number;
+  kerfMm?: number;
   onKerfChange?: (kerf: number) => void;
   compact?: boolean;
 }) {
@@ -44,27 +43,14 @@ export function VisualCutPlan({
           </p>
         </div>
 
-        {onKerfChange && (
-          <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1 text-xs">
-            <span className="px-2 text-[11px] font-semibold text-slate-500">
-              Mạch cắt lưỡi cưa:
-            </span>
-            {[3, 4, 5].map((k) => (
-              <button
-                key={k}
-                type="button"
-                onClick={() => onKerfChange(k)}
-                className={`rounded-md px-2.5 py-1 font-mono text-[11px] font-bold transition-colors cursor-pointer ${
-                  kerfMm === k
-                    ? "bg-[#004C97] text-white"
-                    : "text-slate-600 hover:bg-slate-100"
-                }`}
-              >
-                {k}mm
-              </button>
-            ))}
-          </div>
-        )}
+        <div className="flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white p-1 text-xs">
+          <span className="px-2 text-[11px] font-semibold text-slate-500">
+            Mạch cắt lưỡi cưa:
+          </span>
+          <span className="rounded-md bg-[#004C97] px-2.5 py-1 font-mono text-[11px] font-bold text-white">
+            {kerfMm}mm
+          </span>
+        </div>
       </div>
 
       <div className="mt-4 space-y-3">

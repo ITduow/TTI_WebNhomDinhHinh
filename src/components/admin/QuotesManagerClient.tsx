@@ -96,7 +96,7 @@ export function QuotesManagerClient({
     null
   );
   const [modalTab, setModalTab] = useState<"pricing" | "workshop">("pricing");
-  const [kerfMm, setKerfMm] = useState(4);
+  const kerfMm = 5;
   const [savingQuote, setSavingQuote] = useState(false);
   const [savedNotice, setSavedNotice] = useState(false);
   const [copiedReply, setCopiedReply] = useState(false);
@@ -1123,7 +1123,6 @@ export function QuotesManagerClient({
                   <VisualCutPlan
                     plans={workshopPlans}
                     kerfMm={kerfMm}
-                    onKerfChange={setKerfMm}
                     compact
                   />
                 </div>

@@ -24,7 +24,7 @@ export default async function AdminQuotePrintPage({
   const { id } = await params;
   const sp = await searchParams;
   const mode = sp.type === "workshop" ? "workshop" : "quote";
-  const kerfMm = Math.max(0, Math.min(10, Number(sp.kerf) || 4));
+  const kerfMm = 5;
 
   const quote = await prisma.quoteRequest.findUnique({
     where: { id },

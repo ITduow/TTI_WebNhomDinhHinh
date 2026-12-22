@@ -247,7 +247,7 @@ export function CuttingListDrawer() {
                   </div>
                 </div>
                 <p className="mt-1.5 text-center text-[10px] text-slate-500">
-                  *Chưa tính hao hụt mạch cắt 3–5mm/nhát cắt
+                  *Chưa tính hao hụt mạch cắt 5mm/nhát cắt
                 </p>
 
                 <div className="mt-3 grid grid-cols-1 gap-2">

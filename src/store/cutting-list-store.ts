@@ -88,12 +88,11 @@ export const useCuttingListStore = create<CuttingListState>()(
   persist(
     (set) => ({
       items: [],
-      kerfMm: 4,
+      kerfMm: 5,
       recentQuotes: [],
       drawerOpen: false,
 
-      setKerfMm: (kerf) =>
-        set({ kerfMm: Math.max(0, Math.min(10, Math.round(kerf))) }),
+      setKerfMm: () => set({ kerfMm: 5 }),
 
       addProfileCut: (input) =>
         set((state) => {
@@ -272,14 +271,19 @@ export const useCuttingListStore = create<CuttingListState>()(
       storage: createJSONStorage(() => localStorage),
       partialize: (state) => ({
         items: state.items,
-        kerfMm: state.kerfMm,
+        kerfMm: 5,
         recentQuotes: state.recentQuotes,
+      }),
+      merge: (persistedState, currentState) => ({
+        ...currentState,
+        ...(persistedState as Partial<CuttingListState>),
+        kerfMm: 5,
       }),
     }
   )
 );
 
-export function summarizeCuttingList(items: CuttingListItem[], kerfMm = 4) {
+export function summarizeCuttingList(items: CuttingListItem[], kerfMm = 5) {
   const profileItems = items.filter((i) => i.itemType === "PROFILE");
   const accessoryItems = items.filter((i) => i.itemType === "ACCESSORY");
 
@@ -332,7 +336,7 @@ export function summarizeCuttingList(items: CuttingListItem[], kerfMm = 4) {
 export function buildZaloQuoteText(
   items: CuttingListItem[],
   customer?: { name?: string; company?: string; phone?: string; note?: string },
-  kerfMm = 4
+  kerfMm = 5
 ): string {
   const summary = summarizeCuttingList(items, kerfMm);
   const profiles = items.filter((i) => i.itemType === "PROFILE");

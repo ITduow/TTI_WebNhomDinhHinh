@@ -86,7 +86,7 @@ export async function GET(
         quote.totalMeters,
         "",
         quote.estimatedWeightKg,
-        "Chua tinh hao hut mach cat 3-5mm",
+        "Chua tinh hao hut mach cat 5mm",
       ]
         .map(csvCell)
         .join(",")

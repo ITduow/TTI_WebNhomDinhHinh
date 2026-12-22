@@ -40,7 +40,7 @@ export interface SkuCutOptimization {
  */
 export function optimizeCuttingStock(
   items: CutInputPiece[],
-  kerfMm = 4
+  kerfMm = 5
 ): SkuCutOptimization[] {
   const safeKerf = Math.max(0, Math.min(15, Math.round(kerfMm)));
 

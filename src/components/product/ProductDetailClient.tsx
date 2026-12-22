@@ -396,7 +396,7 @@ export function QuickCutCalculatorForm({ profile }: ProductDetailClientProps) {
           </div>
         </div>
         <p className="mt-1.5 text-[11px] text-slate-500">
-          *Xem sơ đồ tối ưu cắt cây 6m (tính mạch cắt 3–5mm) trong trang Bảng
+          *Xem sơ đồ tối ưu cắt cây 6m (tính mạch cắt 5mm) trong trang Bảng
           cắt.
         </p>
 
