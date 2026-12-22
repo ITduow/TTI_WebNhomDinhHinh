@@ -460,74 +460,74 @@ export function CuttingListWorkspace({
         </div>
       </div>
 
-      {/* KPI Live Metric Cards */}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-        <div className="rounded-xl border border-slate-200 border-l-4 border-l-[#004C97] bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Tổng mét dài nhôm
+      {/* KPI Live Metric Cards — 2-col compact on Mobile, 4-col on Desktop */}
+      <div className="grid grid-cols-2 gap-2.5 sm:gap-4 lg:grid-cols-4">
+        <div className="rounded-xl border border-slate-200 border-l-4 border-l-[#004C97] bg-white p-3 shadow-2xs sm:p-4">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-[11px]">
+              Tổng mét dài
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#E6F0FA] text-[#004C97]">
-              <Ruler className="h-4 w-4" />
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#E6F0FA] text-[#004C97] sm:h-8 sm:w-8">
+              <Ruler className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <div className="mt-2 font-mono text-2xl font-extrabold text-[#004C97] tabular-nums">
+          <div className="mt-1.5 font-mono text-xl font-extrabold text-[#004C97] tabular-nums sm:mt-2 sm:text-2xl">
             {formatNumber(summary.totalMeters, 2)}{" "}
-            <span className="text-sm font-semibold text-slate-400">m</span>
+            <span className="text-xs font-semibold text-slate-400 sm:text-sm">m</span>
           </div>
-          <div className="mt-1 text-xs text-slate-500">
-            {summary.totalProfilePieces} đoạn cắt ({profileRows.length} dòng)
+          <div className="mt-0.5 text-[11px] text-slate-500 sm:mt-1 sm:text-xs">
+            {summary.totalProfilePieces} đoạn ({profileRows.length} dòng)
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 border-l-4 border-l-slate-800 bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Tối ưu cây nguyên 6m
+        <div className="rounded-xl border border-slate-200 border-l-4 border-l-slate-800 bg-white p-3 shadow-2xs sm:p-4">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-[11px]">
+              Cây nguyên 6m
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-slate-100 text-slate-700">
-              <Layers className="h-4 w-4" />
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-700 sm:h-8 sm:w-8">
+              <Layers className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <div className="mt-2 font-mono text-2xl font-extrabold text-slate-900 tabular-nums">
+          <div className="mt-1.5 font-mono text-xl font-extrabold text-slate-900 tabular-nums sm:mt-2 sm:text-2xl">
             {summary.totalEstimatedBars6m}{" "}
-            <span className="text-sm font-semibold text-slate-400">cây</span>
+            <span className="text-xs font-semibold text-slate-400 sm:text-sm">cây</span>
           </div>
-          <div className="mt-1 text-[11px] font-semibold text-[#004C97]">
-            Đã tính mạch cắt {kerfMm}mm (1D FFD)
+          <div className="mt-0.5 text-[10.5px] font-semibold text-[#004C97] sm:mt-1 sm:text-[11px]">
+            Mạch cắt {kerfMm}mm (1D FFD)
           </div>
         </div>
 
-        <div className="rounded-xl border border-slate-200 border-l-4 border-l-[#0A6ED1] bg-white p-4 shadow-2xs">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500">
-              Ước lượng trọng lượng
+        <div className="rounded-xl border border-slate-200 border-l-4 border-l-[#0A6ED1] bg-white p-3 shadow-2xs sm:p-4">
+          <div className="flex items-center justify-between gap-1">
+            <span className="text-[10px] font-bold uppercase tracking-wider text-slate-500 sm:text-[11px]">
+              Trọng lượng
             </span>
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-sky-50 text-[#0A6ED1]">
-              <Weight className="h-4 w-4" />
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-sky-50 text-[#0A6ED1] sm:h-8 sm:w-8">
+              <Weight className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
             </div>
           </div>
-          <div className="mt-2 font-mono text-2xl font-extrabold text-[#0A6ED1] tabular-nums">
+          <div className="mt-1.5 font-mono text-xl font-extrabold text-[#0A6ED1] tabular-nums sm:mt-2 sm:text-2xl">
             ~{formatNumber(summary.totalWeightKg, 2)}{" "}
-            <span className="text-sm font-semibold text-slate-400">kg</span>
+            <span className="text-xs font-semibold text-slate-400 sm:text-sm">kg</span>
           </div>
-          <div className="mt-1 text-xs text-slate-500">
-            Hợp kim 6063-T5 lý thuyết
+          <div className="mt-0.5 text-[11px] text-slate-500 sm:mt-1 sm:text-xs">
+            Hợp kim 6063-T5
           </div>
         </div>
 
-        <div className="print:hidden flex flex-col justify-between rounded-xl border border-[#BFDBFE] bg-[#E6F0FA]/70 p-4 shadow-2xs">
-          <div className="text-xs font-bold text-[#004C97]">
+        <div className="print:hidden flex flex-col justify-between rounded-xl border border-[#BFDBFE] bg-[#E6F0FA]/70 p-3 shadow-2xs sm:p-4">
+          <div className="text-[11px] font-bold text-[#004C97] sm:text-xs">
             Xuất nhanh bảng cắt
           </div>
-          <div className="mt-2.5 grid grid-cols-2 gap-2">
+          <div className="mt-2 grid grid-cols-1 gap-1.5 sm:mt-2.5 sm:grid-cols-2 sm:gap-2">
             <Button
               type="button"
               variant="primary"
               size="sm"
               disabled={items.length === 0}
               onClick={handleCopyZalo}
-              className="h-9 px-2 text-[11px]"
+              className="h-8 px-2 text-[11px] sm:h-9"
             >
               {copiedZalo ? (
                 <>
@@ -547,7 +547,7 @@ export function CuttingListWorkspace({
               size="sm"
               disabled={items.length === 0}
               onClick={handlePrintPdf}
-              className="h-9 px-2 text-[11px]"
+              className="h-8 px-2 text-[11px] sm:h-9"
             >
               <Printer className="h-3.5 w-3.5" />
               In / PDF
@@ -588,33 +588,34 @@ export function CuttingListWorkspace({
 
       {/* Section 1: Mini-Excel Aluminum Cutting Sheet */}
       <div className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-[#002F6C] px-5 py-3.5 text-white">
+        <div className="flex flex-wrap items-center justify-between gap-2.5 border-b border-slate-200 bg-[#002F6C] px-4 py-3 text-white sm:px-5 sm:py-3.5">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-6 w-6 items-center justify-center rounded-md bg-[#0A6ED1] font-mono text-xs font-bold">
+            <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md bg-[#0A6ED1] font-mono text-xs font-bold">
               1
             </span>
             <h2 className="text-sm font-bold tracking-wide">
-              Bảng Quy Cách Cắt Nhôm Định Hình (Mini-Excel)
+              Bảng Quy Cách Cắt Nhôm (Mini-Excel)
             </h2>
           </div>
 
-          <div className="print:hidden flex flex-wrap items-center gap-2">
+          <div className="print:hidden flex w-full items-center gap-1.5 sm:w-auto sm:gap-2">
             <button
               type="button"
               onClick={() => setExcelModalOpen(true)}
-              className="inline-flex h-8.5 items-center gap-1.5 rounded-lg border border-sky-400/40 bg-[#004C97]/60 px-3 text-xs font-bold text-sky-100 transition-colors hover:bg-[#004C97] cursor-pointer"
+              className="inline-flex h-8.5 flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-lg border border-sky-400/40 bg-[#004C97]/60 px-2.5 text-xs font-bold text-sky-100 transition-colors hover:bg-[#004C97] cursor-pointer sm:flex-none sm:px-3"
             >
-              <FileSpreadsheet className="h-3.5 w-3.5" />
-              Dán từ Excel
+              <FileSpreadsheet className="h-3.5 w-3.5 shrink-0" />
+              <span>Dán Excel</span>
             </button>
             <Button
               type="button"
               variant="cta"
               size="sm"
               onClick={() => handleAddProfileSku()}
+              className="flex-1 whitespace-nowrap px-2.5 sm:flex-none sm:px-3"
             >
-              <Plus className="h-3.5 w-3.5" />
-              Thêm dòng cắt
+              <Plus className="h-3.5 w-3.5 shrink-0" />
+              <span>Thêm dòng</span>
             </Button>
             {items.length > 0 && (
               <button
@@ -624,9 +625,11 @@ export function CuttingListWorkspace({
                     clearAll();
                   }
                 }}
-                className="rounded-lg border border-white/20 px-2.5 py-1.5 text-xs font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+                className="inline-flex h-8.5 shrink-0 items-center justify-center whitespace-nowrap rounded-lg border border-white/25 px-2.5 text-xs font-medium text-slate-200 transition-colors hover:bg-white/10 hover:text-white cursor-pointer"
+                title="Xóa toàn bộ danh sách cắt"
               >
-                Xóa hết
+                <Trash2 className="h-3.5 w-3.5 sm:mr-1" />
+                <span className="hidden sm:inline">Xóa hết</span>
               </button>
             )}
           </div>
@@ -676,11 +679,11 @@ export function CuttingListWorkspace({
                       onChange={(e) =>
                         handleProfileSkuChange(row.id, e.target.value)
                       }
-                      className="h-10.5 min-w-0 flex-1 rounded-lg border border-slate-300 bg-white px-2.5 font-mono text-base font-bold text-[#004C97]"
+                      className="h-10 min-w-0 flex-1 truncate rounded-lg border border-slate-300 bg-white px-2 font-mono text-sm font-bold text-[#004C97]"
                     >
                       {profileOptions.map((opt) => (
                         <option key={opt.id} value={opt.sku}>
-                          {opt.sku} ({formatNumber(opt.weightPerMeterKg, 2)} kg/m)
+                          {opt.sku} • {formatNumber(opt.weightPerMeterKg, 2)} kg/m
                         </option>
                       ))}
                     </select>

@@ -42,7 +42,7 @@ export function HeroSkuFinder() {
           type="text"
           value={term}
           onChange={(e) => setTerm(e.target.value)}
-          placeholder="Tra nhanh mã (30x30B, 40x80H, rãnh 8)..."
+          placeholder="Tra mã (30x30B, 40x80H, rãnh 8)..."
           className="h-11 w-full min-w-0 bg-transparent px-3 text-base text-[#0F1E33] placeholder:text-[#7B8A9E] focus:outline-none sm:text-sm"
         />
         <button

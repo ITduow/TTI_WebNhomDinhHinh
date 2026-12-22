@@ -274,11 +274,41 @@ export const useCuttingListStore = create<CuttingListState>()(
         kerfMm: 5,
         recentQuotes: state.recentQuotes,
       }),
-      merge: (persistedState, currentState) => ({
-        ...currentState,
-        ...(persistedState as Partial<CuttingListState>),
-        kerfMm: 5,
-      }),
+      merge: (persistedState, currentState) => {
+        const LEGACY_SKU_MAP: Record<
+          string,
+          { sku: string; name: string; weightPerMeterKg: number }
+        > = {
+          "14x25": { sku: "10x30", name: "Nhôm Định Hình 10x30", weightPerMeterKg: 0.415 },
+          "30x30H": { sku: "30x30H1.8", name: "Nhôm Định Hình 30x30H1.8", weightPerMeterKg: 0.88 },
+          "30x60AB": { sku: "30x60B", name: "Nhôm Định Hình 30x60B", weightPerMeterKg: 1.405 },
+          "30x60H": { sku: "30x60H1.8", name: "Nhôm Định Hình 30x60H1.8", weightPerMeterKg: 1.43 },
+          "40x40": { sku: "40x40B", name: "Nhôm Định Hình 40x40B", weightPerMeterKg: 1.616 },
+          "40x60": { sku: "40x60F1.5", name: "Nhôm Định Hình 40x60F1.5", weightPerMeterKg: 1.242 },
+          "60x60B": { sku: "60x60", name: "Nhôm Định Hình 60x60 (Rãnh 8)", weightPerMeterKg: 2.43 },
+          "80x80": { sku: "80x80H2.5", name: "Nhôm Định Hình 80x80H2.5", weightPerMeterKg: 4.35 },
+        };
+
+        const p = (persistedState as Partial<CuttingListState>) || {};
+        const migratedItems = (p.items || []).map((item) => {
+          if (item.itemType !== "PROFILE") return item;
+          const mapped = LEGACY_SKU_MAP[item.sku];
+          if (!mapped) return item;
+          return {
+            ...item,
+            sku: mapped.sku,
+            name: mapped.name,
+            weightPerMeterKg: mapped.weightPerMeterKg,
+          };
+        });
+
+        return {
+          ...currentState,
+          ...p,
+          items: migratedItems,
+          kerfMm: 5,
+        };
+      },
     }
   )
 );

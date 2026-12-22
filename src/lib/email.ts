@@ -78,7 +78,7 @@ export async function sendQuoteNotificationEmail(payload: QuoteEmailPayload) {
 
   const html = `
     <div style="font-family:'Segoe UI',Arial,sans-serif;max-width:820px;margin:0 auto;background:#FFFFFF;border:1px solid #CBD5E1;">
-      <div style="background:#0F4C81;color:#FFFFFF;padding:20px 24px;">
+      <div style="background:#002F6C;color:#FFFFFF;padding:20px 24px;">
         <div style="font-size:12px;letter-spacing:1px;text-transform:uppercase;opacity:0.85;">
           ${COMPANY_INFO.name}
         </div>
@@ -93,7 +93,7 @@ export async function sendQuoteNotificationEmail(payload: QuoteEmailPayload) {
             <td style="padding:4px 0;width:160px;color:#475569;">Khách hàng:</td>
             <td style="padding:4px 0;font-weight:600;color:#0F172A;">${escapeHtml(payload.customerName)}</td>
             <td style="padding:4px 0;width:140px;color:#475569;">SĐT / Zalo:</td>
-            <td style="padding:4px 0;font-weight:700;color:#EA580C;">${escapeHtml(payload.phone)}</td>
+            <td style="padding:4px 0;font-weight:700;color:#0A6ED1;">${escapeHtml(payload.phone)}</td>
           </tr>
           <tr>
             <td style="padding:4px 0;color:#475569;">Công ty:</td>
@@ -117,7 +117,7 @@ export async function sendQuoteNotificationEmail(payload: QuoteEmailPayload) {
             payload.attachmentUrl
               ? `<tr>
                   <td style="padding:4px 0;color:#475569;">File đính kèm:</td>
-                  <td colspan="3" style="padding:4px 0;"><a href="${escapeHtml(payload.attachmentUrl)}" style="color:#0F4C81;">Tải bản vẽ / danh sách đính kèm</a></td>
+                  <td colspan="3" style="padding:4px 0;"><a href="${escapeHtml(payload.attachmentUrl)}" style="color:#004C97;">Tải bản vẽ / danh sách đính kèm</a></td>
                 </tr>`
               : ""
           }
@@ -143,11 +143,11 @@ export async function sendQuoteNotificationEmail(payload: QuoteEmailPayload) {
             ${profileRows}
           </tbody>
           <tfoot>
-            <tr style="background:#F8FAFC;font-weight:700;border-top:2px solid #0F4C81;">
+            <tr style="background:#F8FAFC;font-weight:700;border-top:2px solid #004C97;">
               <td colspan="4" style="padding:12px 8px;text-align:right;">TỔNG CỘNG ƯỚC TÍNH:</td>
-              <td style="padding:12px 8px;text-align:right;font-family:monospace;color:#0F4C81;">${formatNumber(payload.totalMeters, 2)} m</td>
+              <td style="padding:12px 8px;text-align:right;font-family:monospace;color:#004C97;">${formatNumber(payload.totalMeters, 2)} m</td>
               <td style="padding:12px 8px;text-align:right;font-family:monospace;">—</td>
-              <td style="padding:12px 8px;text-align:right;font-family:monospace;color:#EA580C;">${formatNumber(payload.estimatedWeightKg, 2)} kg</td>
+              <td style="padding:12px 8px;text-align:right;font-family:monospace;color:#0A6ED1;">${formatNumber(payload.estimatedWeightKg, 2)} kg</td>
               <td style="padding:12px 8px;font-size:11px;font-weight:400;color:#64748B;">*Chưa tính hao hụt mạch cắt 5mm</td>
             </tr>
           </tfoot>

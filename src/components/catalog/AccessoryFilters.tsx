@@ -1,14 +1,15 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Filter, RotateCcw, Search } from "lucide-react";
+import { ChevronDown, Filter, RotateCcw, Search } from "lucide-react";
 import { ACCESSORY_CATEGORIES, SERIES_LIST } from "@/lib/constants";
 import { Button } from "@/components/ui/button";
 
 export function AccessoryFilters() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   const activeCategory = searchParams.get("category") || "";
   const activeSeries = searchParams.get("series") || "";
@@ -22,22 +23,42 @@ export function AccessoryFilters() {
     router.push(qs ? `/phu-kien?${qs}` : "/phu-kien");
   };
 
-  const hasFilters = Boolean(activeCategory || activeSeries || activeQ);
+  const activeFilterCount = [activeCategory, activeSeries, activeQ].filter(
+    Boolean
+  ).length;
+  const hasFilters = activeFilterCount > 0;
 
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-2xs">
-      <div className="flex items-center justify-between border-b border-slate-100 pb-3">
-        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-slate-800">
-          <Filter className="h-3.5 w-3.5 text-[#004C97]" />
-          Lọc phụ kiện theo loại &amp; hệ nhôm tương thích
-        </div>
+    <div className="rounded-xl border border-slate-200 bg-white p-3.5 shadow-2xs sm:p-4">
+      <div className="flex items-center justify-between gap-2 md:border-b md:border-slate-100 md:pb-3">
+        <button
+          type="button"
+          onClick={() => setMobileOpen((v) => !v)}
+          className="flex flex-1 items-center justify-between gap-2 text-left text-xs font-extrabold uppercase tracking-wider text-slate-800 md:pointer-events-none"
+        >
+          <span className="inline-flex items-center gap-2">
+            <Filter className="h-3.5 w-3.5 text-[#004C97]" />
+            Lọc phụ kiện theo loại &amp; hệ nhôm
+            {hasFilters && (
+              <span className="rounded-full bg-[#004C97] px-1.5 py-0.5 font-mono text-[10px] font-bold text-white md:hidden">
+                {activeFilterCount}
+              </span>
+            )}
+          </span>
+          <ChevronDown
+            className={`h-4 w-4 text-slate-500 transition-transform md:hidden ${
+              mobileOpen ? "rotate-180" : ""
+            }`}
+          />
+        </button>
+
         {hasFilters && (
           <Button
             type="button"
             variant="ghost"
             size="sm"
             onClick={() => router.push("/phu-kien")}
-            className="h-7 px-2 text-xs"
+            className="h-7 shrink-0 px-2 text-xs"
           >
             <RotateCcw className="h-3.5 w-3.5" />
             Xóa bộ lọc
@@ -45,7 +66,11 @@ export function AccessoryFilters() {
         )}
       </div>
 
-      <div className="mt-3.5 grid gap-4 md:grid-cols-3">
+      <div
+        className={`${
+          mobileOpen ? "mt-3.5 grid" : "hidden"
+        } gap-3.5 md:mt-3.5 md:grid md:grid-cols-3 md:gap-4`}
+      >
         <div>
           <label className="mb-1.5 block text-xs font-semibold uppercase tracking-wide text-slate-600">
             Tìm tên / mã phụ kiện

@@ -56,14 +56,14 @@ export function ProductImageShowcase({
   if (crossSectionImage) {
     gallery.push({
       url: crossSectionImage,
-      label: "Bản vẽ mặt cắt kỹ thuật",
+      label: "Bản vẽ CAD",
       kind: "drawing",
     });
   }
   if (images?.[1]) {
     gallery.push({
       url: images[1],
-      label: "Mặt cắt biên dạng",
+      label: "Mặt cắt 2D",
       kind: "drawing",
     });
   }
@@ -279,14 +279,14 @@ export function QuickCutCalculatorForm({ profile }: ProductDetailClientProps) {
       onSubmit={handleAddCut}
       className="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-sm"
     >
-      <div className="flex items-center justify-between bg-[#002F6C] px-5 py-3 text-white">
-        <div className="flex items-center gap-2">
-          <Scissors className="h-4 w-4 text-sky-400" />
-          <h2 className="text-sm font-bold">
+      <div className="flex items-center justify-between gap-2 bg-[#002F6C] px-4 py-3 text-white sm:px-5">
+        <div className="flex min-w-0 items-center gap-2">
+          <Scissors className="h-4 w-4 shrink-0 text-sky-400" />
+          <h2 className="truncate text-sm font-bold">
             Nhập Quy Cách Cắt Nhanh ({profile.sku})
           </h2>
         </div>
-        <span className="font-mono text-[11px] text-slate-300">
+        <span className="shrink-0 whitespace-nowrap font-mono text-[11px] text-slate-300">
           Max {profile.standardLengthM * 1000}mm
         </span>
       </div>

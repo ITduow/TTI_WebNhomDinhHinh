@@ -129,10 +129,13 @@ export function SiteHeader() {
       } else if (
         e.key === "/" &&
         document.activeElement?.tagName !== "INPUT" &&
-        document.activeElement?.tagName !== "TEXTAREA"
+        document.activeElement?.tagName !== "TEXTAREA" &&
+        document.activeElement?.tagName !== "SELECT"
       ) {
         e.preventDefault();
-        setSearchModalOpen(true);
+        e.stopPropagation();
+        setQuery("");
+        setTimeout(() => setSearchModalOpen(true), 0);
       }
     };
     const onOpenSearch = () => {
@@ -239,7 +242,7 @@ export function SiteHeader() {
                   {COMPANY_INFO.hotlines[0].phone}
                 </span>
                 <span className="hidden text-blue-200 sm:inline">
-                  ({COMPANY_INFO.hotlines[0].label})
+                  {`(${COMPANY_INFO.hotlines[0].label})`}
                 </span>
               </a>
               <a
@@ -250,7 +253,7 @@ export function SiteHeader() {
                   {COMPANY_INFO.hotlines[1].phone}
                 </span>
                 <span className="text-blue-200">
-                  ({COMPANY_INFO.hotlines[1].label})
+                  {`(${COMPANY_INFO.hotlines[1].label})`}
                 </span>
               </a>
               <a
@@ -660,7 +663,7 @@ export function SiteHeader() {
                 className="w-full text-base text-[#1E293B] placeholder:text-slate-400 focus:outline-none sm:text-sm"
               />
               {loadingSearch && (
-                <span className="mr-2 font-mono text-[11px] text-[#004C97]">
+                <span className="mr-2 shrink-0 whitespace-nowrap font-mono text-[11px] text-[#004C97]">
                   Đang tra...
                 </span>
               )}

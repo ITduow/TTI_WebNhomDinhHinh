@@ -146,30 +146,33 @@ export default async function AccessoriesPage({
       </section>
 
       <div className="mx-auto max-w-7xl px-4 py-7">
-        <div className="no-scrollbar -mx-4 flex flex-nowrap gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
-          <Link
-            href="/phu-kien"
-            className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-bold transition-colors sm:py-1.5 ${
-              !sp.category
-                ? "border-[#004C97] bg-[#004C97] text-white shadow-2xs"
-                : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
-            }`}
-          >
-            Tất cả nhóm ({accessories.length})
-          </Link>
-          {ACCESSORY_CATEGORIES.map((c) => (
+        <div className="relative -mx-4 sm:mx-0">
+          <div className="no-scrollbar flex flex-nowrap gap-1.5 overflow-x-auto px-4 pr-10 pb-1 sm:flex-wrap sm:overflow-visible sm:px-0 sm:pr-0 sm:pb-0">
             <Link
-              key={c.code}
-              href={`/phu-kien?category=${c.code}`}
-              className={`shrink-0 whitespace-nowrap rounded-lg border px-3 py-2 text-xs font-semibold transition-colors sm:py-1.5 ${
-                sp.category === c.code
+              href="/phu-kien"
+              className={`shrink-0 whitespace-nowrap rounded-lg border px-2.5 py-2 text-xs font-bold transition-colors sm:py-1.5 ${
+                !sp.category
                   ? "border-[#004C97] bg-[#004C97] text-white shadow-2xs"
                   : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
               }`}
             >
-              {c.label}
+              Tất cả nhóm ({accessories.length})
             </Link>
-          ))}
+            {ACCESSORY_CATEGORIES.map((c) => (
+              <Link
+                key={c.code}
+                href={`/phu-kien?category=${c.code}`}
+                className={`shrink-0 whitespace-nowrap rounded-lg border px-2.5 py-2 text-xs font-semibold transition-colors sm:py-1.5 ${
+                  sp.category === c.code
+                    ? "border-[#004C97] bg-[#004C97] text-white shadow-2xs"
+                    : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                }`}
+              >
+                {c.label}
+              </Link>
+            ))}
+          </div>
+          <div className="pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white via-white/80 to-transparent sm:hidden" />
         </div>
 
         <div className="mt-4">

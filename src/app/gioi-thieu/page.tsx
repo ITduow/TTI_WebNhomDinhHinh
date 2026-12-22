@@ -111,7 +111,7 @@ export default function AboutCompanyPage() {
                 HỒ SƠ NĂNG LỰC DOANH NGHIỆP • MST: {COMPANY_INFO.taxCode}
               </div>
 
-              <h1 className="mt-4 text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl">
+              <h1 className="mt-4 text-balance text-2xl font-extrabold leading-tight tracking-tight text-white sm:text-3xl lg:text-[34px]">
                 {COMPANY_INFO.name}
               </h1>
               <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-slate-200">

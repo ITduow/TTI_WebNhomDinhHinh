@@ -226,10 +226,10 @@ export default async function HomePage() {
               TTI INDUSTRIAL • KHO NHÔM BIÊN HÒA, ĐỒNG NAI
             </div>
 
-            <h1 className="mt-4 text-[26px] font-bold leading-[1.18] tracking-[-0.025em] text-[#002F6C] sm:mt-5 sm:text-4xl lg:text-[42px] lg:leading-[1.14]">
+            <h1 className="mt-4 text-balance text-[26px] font-bold leading-[1.18] tracking-[-0.025em] text-[#002F6C] sm:mt-5 sm:text-4xl lg:text-[40px] lg:leading-[1.15]">
               Nhôm định hình{" "}
               <span className="text-[#0A6ED1]">6063-T5</span> &amp; gia công cắt
-              chính xác cho nhà máy.
+              chuẩn cho nhà máy.
             </h1>
 
             <p className="mt-3.5 max-w-xl text-sm leading-relaxed text-[#3F4756] sm:mt-4 sm:text-[15px]">
@@ -384,7 +384,7 @@ export default async function HomePage() {
                   <Icon className="h-4.5 w-4.5" />
                 </div>
                 <div>
-                  <div className="font-mono text-xl font-bold tracking-tight text-[#002F6C] sm:text-2xl">
+                  <div className="whitespace-nowrap font-mono text-lg font-bold tracking-tight text-[#002F6C] sm:text-2xl">
                     {stat.num}
                   </div>
                   <div className="mt-0.5 text-xs leading-snug text-[#647082]">

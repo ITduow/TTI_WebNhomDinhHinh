@@ -294,11 +294,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
 
       {/* Breadcrumb */}
       <nav className="mb-5 flex flex-wrap items-center gap-2 text-xs text-slate-500">
-        <Link href="/" className="hover:text-[#0F4C81]">
+        <Link href="/" className="hover:text-[#004C97]">
           Trang chủ
         </Link>
         <span>/</span>
-        <Link href="/nhom-dinh-hinh" className="hover:text-[#0F4C81]">
+        <Link href="/nhom-dinh-hinh" className="hover:text-[#004C97]">
           Nhôm định hình
         </Link>
         <span>/</span>
@@ -323,11 +323,11 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           />
 
           {/* CAD Download / Request Box */}
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded border border-slate-200 bg-slate-50 p-4">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE5F0] bg-[#F8FAFD] p-4">
             <div className="flex items-center gap-2.5">
-              <FileCode2 className="h-5 w-5 text-[#0F4C81]" />
+              <FileCode2 className="h-5 w-5 shrink-0 text-[#004C97]" />
               <div>
-                <div className="text-xs font-bold text-slate-900">
+                <div className="text-xs font-bold text-[#002F6C]">
                   Bản vẽ CAD 2D/3D (.DWG / .STEP)
                 </div>
                 <div className="text-[11px] text-slate-600">
@@ -340,7 +340,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 href={profile.cadFileUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded bg-[#0F4C81] px-3.5 text-xs font-semibold text-white hover:bg-[#0A355C]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-[#004C97] px-3.5 text-xs font-semibold text-white transition-colors hover:bg-[#002F6C]"
               >
                 <Download className="h-3.5 w-3.5" />
                 Tải file CAD
@@ -350,7 +350,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 href={COMPANY_INFO.hotlines[0].zaloUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex h-9 items-center gap-1.5 rounded border border-[#0F4C81] bg-white px-3.5 text-xs font-semibold text-[#0F4C81] hover:bg-[#EBF3FA]"
+                className="inline-flex h-9 items-center gap-1.5 rounded-lg border border-[#004C97] bg-white px-3.5 text-xs font-semibold text-[#004C97] transition-colors hover:bg-[#E6F0FA]"
               >
                 Nhận file CAD qua Zalo
               </a>
@@ -391,7 +391,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
           <QuickCutCalculatorForm profile={profile} />
 
           {/* Direct Sales Support Strip */}
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded border border-slate-200 bg-slate-50 px-4 py-3 text-xs">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[#DCE5F0] bg-[#F8FAFD] px-4 py-3 text-xs">
             <div className="text-slate-700">
               Cần tư vấn độ võng chịu tải hoặc cắt số lượng lớn?
             </div>
@@ -400,9 +400,9 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
                 <a
                   key={h.tel}
                   href={`tel:${h.tel}`}
-                  className="inline-flex items-center gap-1 font-mono font-bold text-[#0F4C81] hover:underline"
+                  className="inline-flex items-center gap-1 font-mono font-bold text-[#004C97] hover:underline"
                 >
-                  <Phone className="h-3.5 w-3.5 text-[#EA580C]" />
+                  <Phone className="h-3.5 w-3.5 text-[#0A6ED1]" />
                   {h.phone} ({h.label})
                 </a>
               ))}
@@ -448,17 +448,17 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
       <section className="mt-12 border-t border-slate-200 pt-10">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
-            <div className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#0F4C81]">
+            <div className="inline-flex items-center gap-1.5 font-mono text-xs font-bold uppercase tracking-wider text-[#004C97]">
               <Wrench className="h-3.5 w-3.5" />
               GỢI Ý ĐỒNG BỘ TỰ ĐỘNG CHO RÃNH {profile.slotWidthMm}MM
             </div>
-            <h2 className="mt-1 text-xl font-bold text-slate-900">
+            <h2 className="mt-1 text-xl font-bold text-[#002F6C]">
               Phụ Kiện Tương Thích Với {profile.name}
             </h2>
           </div>
           <Link
             href={`/phu-kien?series=${profile.series}`}
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#0F4C81] hover:underline"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#004C97] hover:underline"
           >
             Xem thêm phụ kiện Hệ {profile.series}
             <ArrowRight className="h-4 w-4" />
