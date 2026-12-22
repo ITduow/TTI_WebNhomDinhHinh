@@ -11,15 +11,16 @@ import {
 import type { SkuCutOptimization } from "@/lib/cut-optimizer";
 import { formatNumber } from "@/lib/utils";
 
-// Cohesive TTI Industrial Sapphire 2-tone alternating segments for clear cut separation
-const SEGMENT_COLORS = ["bg-[#004C97]", "bg-[#1B75D0]"];
+// Clean industrial green 2-tone alternating segments for cut pieces (clear visual separation)
+const SEGMENT_COLORS = ["bg-[#15803D]", "bg-[#1E9E52]"];
 
-const WARNING_STRIPE_AMBER: React.CSSProperties = {
+// Soft red warning diagonal hatch for leftover offcut (consistent across all leftover sizes)
+const LEFTOVER_SOFT_RED: React.CSSProperties = {
   backgroundImage:
-    "repeating-linear-gradient(-45deg, #FEF3C7, #FEF3C7 7px, #FDE68A 7px, #FDE68A 14px)",
+    "repeating-linear-gradient(-45deg, #FEF2F2, #FEF2F2 7px, #FEE2E2 7px, #FEE2E2 14px)",
 };
 
-const WARNING_STRIPE_RED: React.CSSProperties = {
+const LEFTOVER_HIGH_RED: React.CSSProperties = {
   backgroundImage:
     "repeating-linear-gradient(-45deg, #FEE2E2, #FEE2E2 7px, #FECACA 7px, #FECACA 14px)",
 };
@@ -77,25 +78,18 @@ export function VisualCutPlan({
       {/* Compact Color Legend */}
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1.5 text-[11px] text-slate-600">
         <span className="inline-flex items-center gap-1.5">
-          <span className="inline-flex overflow-hidden rounded-xs border border-[#004C97]/30">
-            <span className="h-3 w-3 bg-[#004C97]" />
-            <span className="h-3 w-3 border-l border-white bg-[#1B75D0]" />
+          <span className="inline-flex overflow-hidden rounded-xs border border-[#15803D]/30">
+            <span className="h-3 w-3 bg-[#15803D]" />
+            <span className="h-3 w-3 border-l border-white bg-[#1E9E52]" />
           </span>
           Đoạn cắt sử dụng
         </span>
         <span className="inline-flex items-center gap-1.5">
           <span
-            style={WARNING_STRIPE_AMBER}
-            className="inline-block h-3 w-5 rounded-xs border border-amber-400"
+            style={LEFTOVER_HIGH_RED}
+            className="inline-block h-3 w-5 rounded-xs border border-red-300"
           />
-          Đề-xê dư (&lt; 1.000mm)
-        </span>
-        <span className="inline-flex items-center gap-1.5">
-          <span
-            style={WARNING_STRIPE_RED}
-            className="inline-block h-3 w-5 rounded-xs border border-red-400"
-          />
-          Cảnh báo dư lớn (&ge; 1.000mm)
+          Phần dư / đề-xê (cảnh báo hao hụt)
         </span>
       </div>
 
@@ -174,8 +168,8 @@ export function VisualCutPlan({
                               <span
                                 className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 font-bold ${
                                   isHighWaste
-                                    ? "border-red-200 bg-red-50 text-red-700"
-                                    : "border-amber-200 bg-amber-50 text-amber-800"
+                                    ? "border-red-300 bg-red-100/80 text-red-700"
+                                    : "border-red-200 bg-red-50 text-red-600"
                                 }`}
                               >
                                 <AlertTriangle className="h-3 w-3 shrink-0" />
@@ -214,14 +208,14 @@ export function VisualCutPlan({
                                 style={{
                                   width: `${leftoverWidthPct}%`,
                                   ...(isHighWaste
-                                    ? WARNING_STRIPE_RED
-                                    : WARNING_STRIPE_AMBER),
+                                    ? LEFTOVER_HIGH_RED
+                                    : LEFTOVER_SOFT_RED),
                                 }}
-                                title={`Cảnh báo phần dư (đề-xê): ${bar.leftoverMm}mm`}
+                                title={`Phần dư (đề-xê): ${bar.leftoverMm}mm`}
                                 className={`flex flex-1 items-center justify-center gap-1 border-l-2 px-1.5 font-mono text-[10px] font-extrabold ${
                                   isHighWaste
-                                    ? "border-red-400 text-red-800"
-                                    : "border-amber-400 text-amber-900"
+                                    ? "border-red-300 text-red-700"
+                                    : "border-red-200 text-red-600"
                                 }`}
                               >
                                 {leftoverWidthPct >= 10 && (

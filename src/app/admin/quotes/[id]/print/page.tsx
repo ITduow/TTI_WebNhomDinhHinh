@@ -372,7 +372,7 @@ export default async function AdminQuotePrintPage({
                                     width: `${(c / bar.standardLengthMm) * 100}%`,
                                   }}
                                   className={`flex items-center justify-center border-r-2 border-white font-mono text-[9px] font-bold text-white ${
-                                    idx % 2 === 0 ? "bg-[#004C97]" : "bg-[#1B75D0]"
+                                    idx % 2 === 0 ? "bg-[#15803D]" : "bg-[#1E9E52]"
                                   }`}
                                 >
                                   {c}
@@ -385,13 +385,9 @@ export default async function AdminQuotePrintPage({
                                     backgroundImage:
                                       bar.leftoverMm >= 1000
                                         ? "repeating-linear-gradient(-45deg, #FEE2E2, #FEE2E2 6px, #FECACA 6px, #FECACA 12px)"
-                                        : "repeating-linear-gradient(-45deg, #FEF3C7, #FEF3C7 6px, #FDE68A 6px, #FDE68A 12px)",
+                                        : "repeating-linear-gradient(-45deg, #FEF2F2, #FEF2F2 6px, #FEE2E2 6px, #FEE2E2 12px)",
                                   }}
-                                  className={`flex flex-1 items-center justify-center border-l font-mono text-[9px] font-extrabold ${
-                                    bar.leftoverMm >= 1000
-                                      ? "border-red-400 text-red-800"
-                                      : "border-amber-400 text-amber-900"
-                                  }`}
+                                  className="flex flex-1 items-center justify-center border-l border-red-300 font-mono text-[9px] font-extrabold text-red-700"
                                 >
                                   {bar.leftoverMm >= 500 ? `Dư ${bar.leftoverMm}` : ""}
                                 </div>
