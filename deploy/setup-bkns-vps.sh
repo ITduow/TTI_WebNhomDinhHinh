@@ -56,9 +56,19 @@ if ! command -v docker >/dev/null 2>&1; then
   systemctl enable --now docker
 fi
 
-# 3. Cấu hình tường lửa UFW (mở 22, 80, 443)
-echo "▶ [3/8] Cấu hình tường lửa UFW (SSH 22, HTTP 80, HTTPS 443)..."
-ufw allow OpenSSH >/dev/null 2>&1 || ufw allow 22/tcp >/dev/null 2>&1
+# 3. Cấu hình tường lửa UFW (tự động nhận diện đúng Port SSH hiện tại + mở 80, 443)
+echo "▶ [3/8] Cấu hình tường lửa UFW (SSH + HTTP 80 + HTTPS 443)..."
+DETECTED_SSH_PORT="$(awk 'tolower($1)=="port"{print $2}' /etc/ssh/sshd_config /etc/ssh/sshd_config.d/*.conf 2>/dev/null | tail -n1 || true)"
+CURRENT_CONN_PORT="$(echo "${SSH_CONNECTION:-}" | awk '{print $4}' || true)"
+ufw allow 22/tcp >/dev/null 2>&1 || true
+if [[ -n "$DETECTED_SSH_PORT" && "$DETECTED_SSH_PORT" =~ ^[0-9]+$ ]]; then
+  echo "   ↳ Giữ mở Port SSH cấu hình: ${DETECTED_SSH_PORT}/tcp"
+  ufw allow "${DETECTED_SSH_PORT}/tcp" >/dev/null 2>&1 || true
+fi
+if [[ -n "$CURRENT_CONN_PORT" && "$CURRENT_CONN_PORT" =~ ^[0-9]+$ ]]; then
+  echo "   ↳ Giữ mở Port SSH phiên hiện tại: ${CURRENT_CONN_PORT}/tcp"
+  ufw allow "${CURRENT_CONN_PORT}/tcp" >/dev/null 2>&1 || true
+fi
 ufw allow 80/tcp >/dev/null 2>&1
 ufw allow 443/tcp >/dev/null 2>&1
 ufw --force enable >/dev/null 2>&1 || true
