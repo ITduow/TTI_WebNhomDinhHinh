@@ -1,14 +1,10 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
-
-const quoteItemPricingSchema = z.object({
-  id: z.string(),
-  pricingMode: z.enum(["PER_METER", "PER_KG", "PER_UNIT"]).default("PER_METER"),
-  unitPriceVnd: z.coerce.number().int().min(0).default(0),
-  machiningFeeVnd: z.coerce.number().int().min(0).default(0),
-  lineTotalVnd: z.coerce.number().int().min(0).default(0),
-});
+import {
+  adminQuoteItemSyncSchema,
+  syncQuoteItemsInTx,
+} from "@/lib/admin-quote-sync";
 
 const updateQuoteSchema = z.object({
   status: z.enum(["NEW", "QUOTED", "WON", "CANCELLED"]).optional(),
@@ -19,7 +15,7 @@ const updateQuoteSchema = z.object({
   shippingFeeVnd: z.coerce.number().int().min(0).optional(),
   discountVnd: z.coerce.number().int().min(0).optional(),
   grandTotalVnd: z.coerce.number().int().min(0).optional(),
-  items: z.array(quoteItemPricingSchema).optional(),
+  items: z.array(adminQuoteItemSyncSchema).optional(),
 });
 
 export async function GET(
@@ -70,23 +66,36 @@ export async function PATCH(
     const { items, ...quoteFields } = parsed.data;
 
     const updated = await prisma.$transaction(async (tx) => {
-      if (items && items.length > 0) {
-        for (const item of items) {
-          await tx.quoteItem.update({
-            where: { id: item.id },
-            data: {
-              pricingMode: item.pricingMode,
-              unitPriceVnd: item.unitPriceVnd,
-              machiningFeeVnd: item.machiningFeeVnd,
-              lineTotalVnd: item.lineTotalVnd,
-            },
-          });
-        }
+      let syncedTotals:
+        | { totalMeters: number; estimatedWeightKg: number; subtotalVnd: number }
+        | undefined;
+
+      if (items !== undefined) {
+        syncedTotals = await syncQuoteItemsInTx(tx, id, items);
+      }
+
+      const existing = await tx.quoteRequest.findUnique({
+        where: { id },
+        select: { vatRate: true, shippingFeeVnd: true, discountVnd: true },
+      });
+
+      const nextData: Record<string, unknown> = { ...quoteFields };
+      if (syncedTotals) {
+        nextData.totalMeters = syncedTotals.totalMeters;
+        nextData.estimatedWeightKg = syncedTotals.estimatedWeightKg;
+
+        const vatRate = quoteFields.vatRate ?? existing?.vatRate ?? 8;
+        const discountVnd = quoteFields.discountVnd ?? existing?.discountVnd ?? 0;
+        const shippingFeeVnd =
+          quoteFields.shippingFeeVnd ?? existing?.shippingFeeVnd ?? 0;
+        const taxable = Math.max(0, syncedTotals.subtotalVnd - discountVnd);
+        const vatAmount = Math.round((taxable * vatRate) / 100);
+        nextData.grandTotalVnd = taxable + vatAmount + shippingFeeVnd;
       }
 
       return tx.quoteRequest.update({
         where: { id },
-        data: quoteFields,
+        data: nextData,
         include: { items: true },
       });
     });

@@ -20,9 +20,12 @@ import {
   Scissors,
   Save,
   Send,
+  Plus,
+  Wrench,
+  Layers,
 } from "lucide-react";
 import { COMPANY_INFO, QUOTE_STATUS_LABELS } from "@/lib/constants";
-import { formatNumber } from "@/lib/utils";
+import { calculateCutMetrics, formatNumber } from "@/lib/utils";
 import { optimizeCuttingStock } from "@/lib/cut-optimizer";
 import { VisualCutPlan } from "@/components/cutting-list/VisualCutPlan";
 import { Button } from "@/components/ui/button";
@@ -67,6 +70,22 @@ export interface AdminQuoteRecord {
   items: AdminQuoteItem[];
 }
 
+export interface AdminCatalogProfile {
+  sku: string;
+  name: string;
+  series: string;
+  slotWidthMm: number;
+  weightPerMeterKg: number;
+  standardLengthM: number;
+}
+
+export interface AdminCatalogAccessory {
+  sku: string;
+  name: string;
+  category: string;
+  unit: string;
+}
+
 const STATUS_OPTIONS: AdminQuoteRecord["status"][] = [
   "NEW",
   "QUOTED",
@@ -84,10 +103,43 @@ function computeItemLineTotal(item: AdminQuoteItem): number {
   return Math.round(baseQty * (item.unitPriceVnd || 0)) + (item.machiningFeeVnd || 0);
 }
 
+function summarizeQuoteItems(items: AdminQuoteItem[]) {
+  const totalMeters = Number(
+    items.reduce((s, it) => s + (it.totalMeters || 0), 0).toFixed(3)
+  );
+  const estimatedWeightKg = Number(
+    items.reduce((s, it) => s + (it.estimatedWeightKg || 0), 0).toFixed(2)
+  );
+  return { totalMeters, estimatedWeightKg };
+}
+
+function serializeItemsForApi(items: AdminQuoteItem[]) {
+  return items.map((it) => ({
+    id: it.id.startsWith("new-") ? undefined : it.id,
+    itemType: it.itemType === "ACCESSORY" ? "ACCESSORY" : "PROFILE",
+    profileSku: it.profileSku,
+    profileName: it.profileName,
+    cutLengthMm: it.cutLengthMm || 0,
+    quantity: Math.max(1, it.quantity || 1),
+    unit: it.unit || (it.itemType === "ACCESSORY" ? "Cái" : "Đoạn"),
+    machiningNote: it.machiningNote,
+    totalMeters: it.totalMeters || 0,
+    estimatedWeightKg: it.estimatedWeightKg || 0,
+    pricingMode: it.pricingMode || (it.itemType === "ACCESSORY" ? "PER_UNIT" : "PER_METER"),
+    unitPriceVnd: it.unitPriceVnd || 0,
+    machiningFeeVnd: it.machiningFeeVnd || 0,
+    lineTotalVnd: computeItemLineTotal(it),
+  }));
+}
+
 export function QuotesManagerClient({
   initialQuotes,
+  catalogProfiles = [],
+  catalogAccessories = [],
 }: {
   initialQuotes: AdminQuoteRecord[];
+  catalogProfiles?: AdminCatalogProfile[];
+  catalogAccessories?: AdminCatalogAccessory[];
 }) {
   const [quotes, setQuotes] = useState<AdminQuoteRecord[]>(initialQuotes);
   const [viewMode, setViewMode] = useState<"table" | "kanban">("table");
@@ -110,6 +162,44 @@ export function QuotesManagerClient({
     type: "success" | "error";
     text: string;
   } | null>(null);
+
+  // Inline Add Item Composer state (for Quick Quotes or adding extra lines)
+  const [addItemMode, setAddItemMode] = useState<"PROFILE" | "ACCESSORY">("PROFILE");
+  const [profileFilterText, setProfileFilterText] = useState("");
+  const [draftProfileSku, setDraftProfileSku] = useState(
+    () =>
+      catalogProfiles.find((p) => p.sku === "30x30B")?.sku ||
+      catalogProfiles[0]?.sku ||
+      "30x30B"
+  );
+  const [draftCutLengthMm, setDraftCutLengthMm] = useState(6000);
+  const [draftProfileQty, setDraftProfileQty] = useState(1);
+  const [draftProfilePrice, setDraftProfilePrice] = useState(0);
+  const [draftMachiningNote, setDraftMachiningNote] = useState("");
+
+  const [draftAccSku, setDraftAccSku] = useState(
+    () => catalogAccessories[0]?.sku || "__CUSTOM__"
+  );
+  const [draftCustomName, setDraftCustomName] = useState("");
+  const [draftCustomUnit, setDraftCustomUnit] = useState("Cái");
+  const [draftAccQty, setDraftAccQty] = useState(10);
+  const [draftAccPrice, setDraftAccPrice] = useState(0);
+
+  const profileCatalogMap = useMemo(
+    () => new Map(catalogProfiles.map((p) => [p.sku.toLowerCase(), p])),
+    [catalogProfiles]
+  );
+
+  const filteredCatalogProfiles = useMemo(() => {
+    const q = profileFilterText.trim().toLowerCase();
+    if (!q) return catalogProfiles;
+    return catalogProfiles.filter(
+      (p) =>
+        p.sku.toLowerCase().includes(q) ||
+        p.name.toLowerCase().includes(q) ||
+        p.series.toLowerCase().includes(q)
+    );
+  }, [catalogProfiles, profileFilterText]);
 
   useEffect(() => {
     setEmailPanelOpen(false);
@@ -190,15 +280,138 @@ export function QuotesManagerClient({
   ) => {
     setSelectedQuote((prev) => {
       if (!prev) return null;
+      const nextItems = prev.items.map((it) => {
+        if (it.id !== itemId) return it;
+        const next = { ...it, ...patch };
+        if (
+          next.itemType === "PROFILE" &&
+          (patch.cutLengthMm !== undefined || patch.quantity !== undefined)
+        ) {
+          const catalogEntry = profileCatalogMap.get(
+            next.profileSku.toLowerCase()
+          );
+          const weightPerMeter =
+            catalogEntry?.weightPerMeterKg ??
+            (it.totalMeters > 0 ? it.estimatedWeightKg / it.totalMeters : 0);
+          const metrics = calculateCutMetrics(
+            Math.max(10, next.cutLengthMm || 10),
+            Math.max(1, next.quantity || 1),
+            weightPerMeter,
+            catalogEntry?.standardLengthM ?? 6
+          );
+          next.totalMeters = metrics.totalMeters;
+          next.estimatedWeightKg = metrics.estimatedWeightKg;
+        }
+        return { ...next, lineTotalVnd: computeItemLineTotal(next) };
+      });
+      const totals = summarizeQuoteItems(nextItems);
       return {
         ...prev,
-        items: prev.items.map((it) => {
-          if (it.id !== itemId) return it;
-          const next = { ...it, ...patch };
-          return { ...next, lineTotalVnd: computeItemLineTotal(next) };
-        }),
+        ...totals,
+        items: nextItems,
       };
     });
+  };
+
+  const handleRemoveSelectedItem = (itemId: string) => {
+    setSelectedQuote((prev) => {
+      if (!prev) return null;
+      const nextItems = prev.items.filter((it) => it.id !== itemId);
+      const totals = summarizeQuoteItems(nextItems);
+      return {
+        ...prev,
+        ...totals,
+        items: nextItems,
+      };
+    });
+  };
+
+  const handleAddDraftItem = () => {
+    if (!selectedQuote) return;
+    const tempId = `new-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+
+    if (addItemMode === "PROFILE") {
+      const selected =
+        catalogProfiles.find((p) => p.sku === draftProfileSku) ||
+        filteredCatalogProfiles[0];
+      if (!selected) return;
+
+      const cutMm = Math.max(50, Math.min(12000, Number(draftCutLengthMm) || 6000));
+      const qty = Math.max(1, Number(draftProfileQty) || 1);
+      const unitPrice = Math.max(0, Number(draftProfilePrice) || 0);
+      const metrics = calculateCutMetrics(
+        cutMm,
+        qty,
+        selected.weightPerMeterKg,
+        selected.standardLengthM || 6
+      );
+
+      const newItem: AdminQuoteItem = {
+        id: tempId,
+        itemType: "PROFILE",
+        profileSku: selected.sku,
+        profileName: selected.name,
+        cutLengthMm: cutMm,
+        quantity: qty,
+        unit: "Đoạn",
+        machiningNote: draftMachiningNote.trim() || null,
+        totalMeters: metrics.totalMeters,
+        estimatedWeightKg: metrics.estimatedWeightKg,
+        pricingMode: "PER_METER",
+        unitPriceVnd: unitPrice,
+        machiningFeeVnd: 0,
+        lineTotalVnd: 0,
+      };
+      newItem.lineTotalVnd = computeItemLineTotal(newItem);
+
+      setSelectedQuote((prev) => {
+        if (!prev) return null;
+        const nextItems = [...prev.items, newItem];
+        return {
+          ...prev,
+          ...summarizeQuoteItems(nextItems),
+          items: nextItems,
+        };
+      });
+      setDraftMachiningNote("");
+      setDraftProfilePrice(0);
+    } else {
+      const isCustom = draftAccSku === "__CUSTOM__";
+      const acc = catalogAccessories.find((a) => a.sku === draftAccSku);
+      const customLabel = draftCustomName.trim();
+      if (isCustom && !customLabel) return;
+
+      const qty = Math.max(1, Number(draftAccQty) || 1);
+      const unitPrice = Math.max(0, Number(draftAccPrice) || 0);
+      const newItem: AdminQuoteItem = {
+        id: tempId,
+        itemType: "ACCESSORY",
+        profileSku: isCustom ? "KHAC" : acc?.sku || "PK",
+        profileName: isCustom ? customLabel : acc?.name || draftAccSku,
+        cutLengthMm: 0,
+        quantity: qty,
+        unit: isCustom ? draftCustomUnit.trim() || "Cái" : acc?.unit || "Cái",
+        machiningNote: null,
+        totalMeters: 0,
+        estimatedWeightKg: 0,
+        pricingMode: "PER_UNIT",
+        unitPriceVnd: unitPrice,
+        machiningFeeVnd: 0,
+        lineTotalVnd: Math.round(qty * unitPrice),
+      };
+
+      setSelectedQuote((prev) => {
+        if (!prev) return null;
+        const nextItems = [...prev.items, newItem];
+        return {
+          ...prev,
+          ...summarizeQuoteItems(nextItems),
+          items: nextItems,
+        };
+      });
+      if (isCustom) setDraftCustomName("");
+      setDraftAccPrice(0);
+    }
   };
 
   const handleSavePricing = async (markQuoted = false) => {
@@ -207,13 +420,7 @@ export function QuotesManagerClient({
     setSavedNotice(false);
     try {
       const nextStatus = markQuoted ? "QUOTED" : selectedQuote.status;
-      const itemsPayload = selectedQuote.items.map((it) => ({
-        id: it.id,
-        pricingMode: it.pricingMode || "PER_METER",
-        unitPriceVnd: it.unitPriceVnd || 0,
-        machiningFeeVnd: it.machiningFeeVnd || 0,
-        lineTotalVnd: computeItemLineTotal(it),
-      }));
+      const itemsPayload = serializeItemsForApi(selectedQuote.items);
 
       const res = await fetch(`/api/admin/quotes/${selectedQuote.id}`, {
         method: "PATCH",
@@ -271,13 +478,7 @@ export function QuotesManagerClient({
     setSendingEmail(true);
     setEmailFeedback(null);
     try {
-      const itemsPayload = selectedQuote.items.map((it) => ({
-        id: it.id,
-        pricingMode: it.pricingMode || "PER_METER",
-        unitPriceVnd: it.unitPriceVnd || 0,
-        machiningFeeVnd: it.machiningFeeVnd || 0,
-        lineTotalVnd: computeItemLineTotal(it),
-      }));
+      const itemsPayload = serializeItemsForApi(selectedQuote.items);
 
       const res = await fetch(
         `/api/admin/quotes/${selectedQuote.id}/send-email`,
@@ -961,125 +1162,480 @@ export function QuotesManagerClient({
 
               {modalTab === "pricing" ? (
                 <>
-                  {/* Interactive Pricing Table (Supports VNĐ/m or VNĐ/kg) */}
+                  {/* Interactive Pricing Table (Supports VNĐ/m or VNĐ/kg + Inline Edit/Delete) */}
                   <div className="overflow-x-auto rounded-xl border border-slate-200">
-                    <table className="w-full min-w-[820px] text-left text-xs">
+                    <table className="w-full min-w-[880px] text-left text-xs">
                       <thead className="border-b border-slate-200 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
                         <tr>
                           <th className="px-3 py-2.5">Mã SKU / Quy cách</th>
+                          <th className="w-40 px-2.5 py-2.5">Dài (mm) × SL</th>
                           <th className="px-2.5 py-2.5 text-right">Khối lượng</th>
-                          <th className="w-32 px-2.5 py-2.5">Tính giá theo</th>
-                          <th className="w-32 px-2.5 py-2.5 text-right">
+                          <th className="w-28 px-2.5 py-2.5">Tính giá theo</th>
+                          <th className="w-28 px-2.5 py-2.5 text-right">
                             Đơn giá (VNĐ)
                           </th>
-                          <th className="w-32 px-2.5 py-2.5 text-right">
-                            Phí cắt/taro (VNĐ)
+                          <th className="w-28 px-2.5 py-2.5 text-right">
+                            Phí cắt/taro
                           </th>
-                          <th className="w-32 px-3 py-2.5 text-right">
+                          <th className="w-28 px-3 py-2.5 text-right">
                             Thành tiền
                           </th>
+                          <th className="w-10 px-2 py-2.5 text-center">Xóa</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        {selectedQuote.items.map((item) => {
-                          const isProfile = item.itemType === "PROFILE";
-                          const lineTotal = computeItemLineTotal(item);
-                          return (
-                            <tr key={item.id}>
-                              <td className="px-3 py-2.5">
-                                <div className="font-mono font-bold text-[#004C97]">
-                                  {item.profileSku}{" "}
-                                  <span className="font-sans font-normal text-slate-600">
-                                    {isProfile
-                                      ? `(${item.cutLengthMm}mm × ${item.quantity})`
-                                      : `(${item.quantity} ${item.unit})`}
-                                  </span>
-                                </div>
-                                {item.machiningNote && (
-                                  <div className="text-[11px] text-slate-500">
-                                    GC: {item.machiningNote}
+                        {selectedQuote.items.length === 0 ? (
+                          <tr>
+                            <td
+                              colSpan={8}
+                              className="bg-amber-50/60 px-4 py-5 text-center text-xs text-slate-600"
+                            >
+                              <div className="font-bold text-[#002F6C]">
+                                Đơn này gửi từ Form báo giá nhanh (chưa có dòng hàng)
+                              </div>
+                              <p className="mt-1 text-[11px] text-slate-500">
+                                Xem phần <strong>Ghi chú khách hàng</strong> phía trên rồi dùng khung{" "}
+                                <strong className="text-[#004C97]">+ Thêm dòng nhôm / phụ kiện</strong>{" "}
+                                ngay bên dưới để lên bảng giá, gửi Email &amp; sinh Sơ đồ cắt 1D.
+                              </p>
+                            </td>
+                          </tr>
+                        ) : (
+                          selectedQuote.items.map((item) => {
+                            const isProfile = item.itemType === "PROFILE";
+                            const lineTotal = computeItemLineTotal(item);
+                            return (
+                              <tr key={item.id} className="hover:bg-slate-50/70">
+                                <td className="px-3 py-2.5">
+                                  <div className="font-mono font-bold text-[#004C97]">
+                                    {item.profileSku}
                                   </div>
-                                )}
-                              </td>
-                              <td className="px-2.5 py-2.5 text-right font-mono tabular-nums">
-                                {isProfile ? (
-                                  <>
-                                    <div className="font-bold text-slate-900">
-                                      {formatNumber(item.totalMeters, 2)} m
+                                  {item.profileName && (
+                                    <div className="max-w-[200px] truncate text-[11px] text-slate-600">
+                                      {item.profileName}
                                     </div>
-                                    <div className="text-[10px] text-slate-500">
-                                      {formatNumber(item.estimatedWeightKg, 2)} kg
+                                  )}
+                                  {item.machiningNote && (
+                                    <div className="text-[10px] font-medium text-amber-700">
+                                      GC: {item.machiningNote}
                                     </div>
-                                  </>
-                                ) : (
-                                  <span className="font-bold text-slate-800">
-                                    {item.quantity} {item.unit}
-                                  </span>
-                                )}
-                              </td>
-                              <td className="px-2.5 py-2.5">
-                                {isProfile ? (
-                                  <select
-                                    value={item.pricingMode || "PER_METER"}
+                                  )}
+                                </td>
+                                <td className="px-2.5 py-2.5">
+                                  {isProfile ? (
+                                    <div className="flex items-center gap-1">
+                                      <input
+                                        type="number"
+                                        min={50}
+                                        max={12000}
+                                        step={50}
+                                        title="Chiều dài cắt (mm)"
+                                        value={item.cutLengthMm || 6000}
+                                        onChange={(e) =>
+                                          updateSelectedItem(item.id, {
+                                            cutLengthMm: Math.max(
+                                              50,
+                                              Math.min(
+                                                12000,
+                                                Number(e.target.value) || 50
+                                              )
+                                            ),
+                                          })
+                                        }
+                                        className="h-8 w-[72px] rounded-md border border-slate-300 bg-white px-1.5 text-right font-mono text-xs font-semibold tabular-nums"
+                                      />
+                                      <span className="text-[10px] text-slate-400">×</span>
+                                      <input
+                                        type="number"
+                                        min={1}
+                                        max={10000}
+                                        title="Số lượng đoạn"
+                                        value={item.quantity || 1}
+                                        onChange={(e) =>
+                                          updateSelectedItem(item.id, {
+                                            quantity: Math.max(
+                                              1,
+                                              Number(e.target.value) || 1
+                                            ),
+                                          })
+                                        }
+                                        className="h-8 w-14 rounded-md border border-slate-300 bg-white px-1.5 text-right font-mono text-xs font-bold tabular-nums"
+                                      />
+                                    </div>
+                                  ) : (
+                                    <div className="flex items-center gap-1.5">
+                                      <input
+                                        type="number"
+                                        min={1}
+                                        max={100000}
+                                        title="Số lượng"
+                                        value={item.quantity || 1}
+                                        onChange={(e) =>
+                                          updateSelectedItem(item.id, {
+                                            quantity: Math.max(
+                                              1,
+                                              Number(e.target.value) || 1
+                                            ),
+                                          })
+                                        }
+                                        className="h-8 w-16 rounded-md border border-slate-300 bg-white px-1.5 text-right font-mono text-xs font-bold tabular-nums"
+                                      />
+                                      <span className="text-[11px] text-slate-500">
+                                        {item.unit}
+                                      </span>
+                                    </div>
+                                  )}
+                                </td>
+                                <td className="px-2.5 py-2.5 text-right font-mono tabular-nums">
+                                  {isProfile ? (
+                                    <>
+                                      <div className="font-bold text-slate-900">
+                                        {formatNumber(item.totalMeters, 2)} m
+                                      </div>
+                                      <div className="text-[10px] text-slate-500">
+                                        {formatNumber(item.estimatedWeightKg, 2)} kg
+                                      </div>
+                                    </>
+                                  ) : (
+                                    <span className="font-bold text-slate-800">
+                                      {item.quantity} {item.unit}
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="px-2.5 py-2.5">
+                                  {isProfile ? (
+                                    <select
+                                      value={item.pricingMode || "PER_METER"}
+                                      onChange={(e) =>
+                                        updateSelectedItem(item.id, {
+                                          pricingMode: e.target.value,
+                                        })
+                                      }
+                                      className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-[11px] font-semibold"
+                                    >
+                                      <option value="PER_METER">VNĐ / mét</option>
+                                      <option value="PER_KG">VNĐ / kg</option>
+                                      <option value="PER_UNIT">VNĐ / đoạn</option>
+                                    </select>
+                                  ) : (
+                                    <span className="text-[11px] font-semibold text-slate-500">
+                                      VNĐ / {item.unit}
+                                    </span>
+                                  )}
+                                </td>
+                                <td className="px-2.5 py-2.5">
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    step={1000}
+                                    value={item.unitPriceVnd || 0}
                                     onChange={(e) =>
                                       updateSelectedItem(item.id, {
-                                        pricingMode: e.target.value,
+                                        unitPriceVnd: Math.max(
+                                          0,
+                                          Number(e.target.value) || 0
+                                        ),
                                       })
                                     }
-                                    className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-[11px] font-semibold"
+                                    className="h-8 w-full rounded-lg border border-slate-300 px-2 text-right font-mono text-xs font-bold tabular-nums"
+                                  />
+                                </td>
+                                <td className="px-2.5 py-2.5">
+                                  <input
+                                    type="number"
+                                    min={0}
+                                    step={5000}
+                                    value={item.machiningFeeVnd || 0}
+                                    onChange={(e) =>
+                                      updateSelectedItem(item.id, {
+                                        machiningFeeVnd: Math.max(
+                                          0,
+                                          Number(e.target.value) || 0
+                                        ),
+                                      })
+                                    }
+                                    className="h-8 w-full rounded-lg border border-slate-300 px-2 text-right font-mono text-xs tabular-nums"
+                                  />
+                                </td>
+                                <td className="px-3 py-2.5 text-right font-mono font-extrabold text-[#004C97] tabular-nums">
+                                  {formatNumber(lineTotal, 0)} ₫
+                                </td>
+                                <td className="px-2 py-2.5 text-center">
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRemoveSelectedItem(item.id)}
+                                    title="Xóa dòng hàng này"
+                                    className="rounded-md p-1.5 text-slate-400 hover:bg-red-50 hover:text-red-600 cursor-pointer"
                                   >
-                                    <option value="PER_METER">VNĐ / mét</option>
-                                    <option value="PER_KG">VNĐ / kg</option>
-                                    <option value="PER_UNIT">VNĐ / đoạn</option>
-                                  </select>
-                                ) : (
-                                  <span className="text-[11px] font-semibold text-slate-500">
-                                    VNĐ / {item.unit}
-                                  </span>
-                                )}
-                              </td>
-                              <td className="px-2.5 py-2.5">
-                                <input
-                                  type="number"
-                                  min={0}
-                                  step={1000}
-                                  value={item.unitPriceVnd || 0}
-                                  onChange={(e) =>
-                                    updateSelectedItem(item.id, {
-                                      unitPriceVnd: Math.max(
-                                        0,
-                                        Number(e.target.value) || 0
-                                      ),
-                                    })
-                                  }
-                                  className="h-8 w-full rounded-lg border border-slate-300 px-2 text-right font-mono text-xs font-bold tabular-nums"
-                                />
-                              </td>
-                              <td className="px-2.5 py-2.5">
-                                <input
-                                  type="number"
-                                  min={0}
-                                  step={5000}
-                                  value={item.machiningFeeVnd || 0}
-                                  onChange={(e) =>
-                                    updateSelectedItem(item.id, {
-                                      machiningFeeVnd: Math.max(
-                                        0,
-                                        Number(e.target.value) || 0
-                                      ),
-                                    })
-                                  }
-                                  className="h-8 w-full rounded-lg border border-slate-300 px-2 text-right font-mono text-xs tabular-nums"
-                                />
-                              </td>
-                              <td className="px-3 py-2.5 text-right font-mono font-extrabold text-[#004C97] tabular-nums">
-                                {formatNumber(lineTotal, 0)} ₫
-                              </td>
-                            </tr>
-                          );
-                        })}
+                                    <Trash2 className="h-3.5 w-3.5" />
+                                  </button>
+                                </td>
+                              </tr>
+                            );
+                          })
+                        )}
                       </tbody>
                     </table>
+                  </div>
+
+                  {/* Inline Add Profile / Accessory Composer */}
+                  <div className="rounded-xl border border-[#C6DCF4] bg-[#F4F8FC] p-3.5">
+                    <div className="flex flex-wrap items-center justify-between gap-2 pb-2.5 border-b border-[#DCE7F5]">
+                      <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#002F6C]">
+                        <Plus className="h-4 w-4 text-[#004C97]" />
+                        Thêm dòng nhôm / phụ kiện vào bảng báo giá
+                      </div>
+                      <div className="inline-flex rounded-lg border border-[#C6DCF4] bg-white p-0.5 text-[11px]">
+                        <button
+                          type="button"
+                          onClick={() => setAddItemMode("PROFILE")}
+                          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-bold cursor-pointer ${
+                            addItemMode === "PROFILE"
+                              ? "bg-[#004C97] text-white"
+                              : "text-slate-600 hover:bg-slate-50"
+                          }`}
+                        >
+                          <Layers className="h-3 w-3" />
+                          Nhôm định hình ({catalogProfiles.length})
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAddItemMode("ACCESSORY")}
+                          className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 font-bold cursor-pointer ${
+                            addItemMode === "ACCESSORY"
+                              ? "bg-[#004C97] text-white"
+                              : "text-slate-600 hover:bg-slate-50"
+                          }`}
+                        >
+                          <Wrench className="h-3 w-3" />
+                          Phụ kiện / Tự do
+                        </button>
+                      </div>
+                    </div>
+
+                    {addItemMode === "PROFILE" ? (
+                      <div className="mt-3 space-y-2.5">
+                        <div className="grid gap-2 sm:grid-cols-12">
+                          <div className="sm:col-span-2">
+                            <label className="mb-1 block text-[10px] font-bold uppercase text-slate-500">
+                              Lọc mã nhanh
+                            </label>
+                            <input
+                              type="text"
+                              value={profileFilterText}
+                              onChange={(e) => {
+                                const v = e.target.value;
+                                setProfileFilterText(v);
+                                const firstMatch = catalogProfiles.find(
+                                  (p) =>
+                                    p.sku.toLowerCase().includes(v.trim().toLowerCase()) ||
+                                    p.name.toLowerCase().includes(v.trim().toLowerCase())
+                                );
+                                if (firstMatch) setDraftProfileSku(firstMatch.sku);
+                              }}
+                              placeholder="VD: 30x30..."
+                              className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs text-slate-900 focus:border-[#004C97] focus:outline-none"
+                            />
+                          </div>
+                          <div className="sm:col-span-4">
+                            <label className="mb-1 block text-[10px] font-bold uppercase text-slate-500">
+                              Chọn mã nhôm 6063-T5
+                            </label>
+                            <select
+                              value={draftProfileSku}
+                              onChange={(e) => setDraftProfileSku(e.target.value)}
+                              className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-900 focus:border-[#004C97] focus:outline-none"
+                            >
+                              {filteredCatalogProfiles.map((p) => (
+                                <option key={p.sku} value={p.sku}>
+                                  {p.sku} — Hệ {p.series} ({formatNumber(p.weightPerMeterKg, 2)} kg/m)
+                                </option>
+                              ))}
+                            </select>
+                          </div>
+                          <div className="sm:col-span-2">
+                            <label className="mb-1 block text-[10px] font-bold uppercase text-slate-500">
+                              Dài cắt (mm)
+                            </label>
+                            <input
+                              type="number"
+                              min={50}
+                              max={12000}
+                              step={50}
+                              value={draftCutLengthMm}
+                              onChange={(e) =>
+                                setDraftCutLengthMm(
+                                  Math.max(50, Number(e.target.value) || 50)
+                                )
+                              }
+                              className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-right font-mono text-xs font-bold tabular-nums"
+                            />
+                          </div>
+                          <div className="sm:col-span-1">
+                            <label className="mb-1 block text-[10px] font-bold uppercase text-slate-500">
+                              SL
+                            </label>
+                            <input
+                              type="number"
+                              min={1}
+                              max={10000}
+                              value={draftProfileQty}
+                              onChange={(e) =>
+                                setDraftProfileQty(
+                                  Math.max(1, Number(e.target.value) || 1)
+                                )
+                              }
+                              className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-right font-mono text-xs font-bold tabular-nums"
+                            />
+                          </div>
+                          <div className="sm:col-span-3">
+                            <label className="mb-1 block text-[10px] font-bold uppercase text-slate-500">
+                              Đơn giá tạm (VNĐ/m)
+                            </label>
+                            <input
+                              type="number"
+                              min={0}
+                              step={1000}
+                              value={draftProfilePrice}
+                              onChange={(e) =>
+                                setDraftProfilePrice(
+                                  Math.max(0, Number(e.target.value) || 0)
+                                )
+                              }
+                              className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-right font-mono text-xs font-bold tabular-nums"
+                            />
+                          </div>
+                        </div>
+
+                        <div className="flex flex-wrap items-center justify-between gap-2">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span className="text-[10px] font-semibold text-slate-500">
+                              Chiều dài nhanh:
+                            </span>
+                            {[6000, 3000, 1500, 1200, 1000].map((len) => (
+                              <button
+                                key={len}
+                                type="button"
+                                onClick={() => setDraftCutLengthMm(len)}
+                                className={`rounded border px-2 py-0.5 font-mono text-[10px] font-bold cursor-pointer ${
+                                  draftCutLengthMm === len
+                                    ? "border-[#004C97] bg-[#004C97] text-white"
+                                    : "border-slate-300 bg-white text-slate-600 hover:border-[#004C97]"
+                                }`}
+                              >
+                                {len === 6000 ? "6000 (Nguyên cây)" : `${len}mm`}
+                              </button>
+                            ))}
+                            <input
+                              type="text"
+                              value={draftMachiningNote}
+                              onChange={(e) => setDraftMachiningNote(e.target.value)}
+                              placeholder="Ghi chú gia công (VD: Taro M8)..."
+                              className="h-7 w-44 rounded-md border border-slate-300 bg-white px-2 text-[11px] text-slate-800"
+                            />
+                          </div>
+                          <button
+                            type="button"
+                            onClick={handleAddDraftItem}
+                            className="inline-flex h-8 items-center gap-1.5 rounded-lg bg-[#004C97] px-3.5 text-xs font-bold text-white hover:bg-[#002F6C] cursor-pointer"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            Thêm dòng nhôm
+                          </button>
+                        </div>
+                      </div>
+                    ) : (
+                      <div className="mt-3 grid gap-2 sm:grid-cols-12 items-end">
+                        <div className="sm:col-span-4">
+                          <label className="mb-1 block text-[10px] font-bold uppercase text-slate-500">
+                            Chọn phụ kiện / Hạng mục
+                          </label>
+                          <select
+                            value={draftAccSku}
+                            onChange={(e) => setDraftAccSku(e.target.value)}
+                            className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs font-semibold text-slate-900"
+                          >
+                            {catalogAccessories.map((a) => (
+                              <option key={a.sku} value={a.sku}>
+                                {a.name} ({a.unit})
+                              </option>
+                            ))}
+                            <option value="__CUSTOM__">
+                              + Nhập hạng mục tự do (Gia công / Phụ kiện khác)
+                            </option>
+                          </select>
+                        </div>
+
+                        {draftAccSku === "__CUSTOM__" && (
+                          <>
+                            <div className="sm:col-span-3">
+                              <label className="mb-1 block text-[10px] font-bold uppercase text-slate-500">
+                                Tên hạng mục *
+                              </label>
+                              <input
+                                type="text"
+                                value={draftCustomName}
+                                onChange={(e) => setDraftCustomName(e.target.value)}
+                                placeholder="VD: Gia công khoan lỗ bắt góc..."
+                                className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs"
+                              />
+                            </div>
+                            <div className="sm:col-span-1">
+                              <label className="mb-1 block text-[10px] font-bold uppercase text-slate-500">
+                                ĐVT
+                              </label>
+                              <input
+                                type="text"
+                                value={draftCustomUnit}
+                                onChange={(e) => setDraftCustomUnit(e.target.value)}
+                                className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-xs"
+                              />
+                            </div>
+                          </>
+                        )}
+
+                        <div className={draftAccSku === "__CUSTOM__" ? "sm:col-span-1" : "sm:col-span-2"}>
+                          <label className="mb-1 block text-[10px] font-bold uppercase text-slate-500">
+                            SL
+                          </label>
+                          <input
+                            type="number"
+                            min={1}
+                            max={100000}
+                            value={draftAccQty}
+                            onChange={(e) =>
+                              setDraftAccQty(Math.max(1, Number(e.target.value) || 1))
+                            }
+                            className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-right font-mono text-xs font-bold tabular-nums"
+                          />
+                        </div>
+                        <div className={draftAccSku === "__CUSTOM__" ? "sm:col-span-2" : "sm:col-span-3"}>
+                          <label className="mb-1 block text-[10px] font-bold uppercase text-slate-500">
+                            Đơn giá (VNĐ)
+                          </label>
+                          <input
+                            type="number"
+                            min={0}
+                            step={1000}
+                            value={draftAccPrice}
+                            onChange={(e) =>
+                              setDraftAccPrice(Math.max(0, Number(e.target.value) || 0))
+                            }
+                            className="h-8 w-full rounded-lg border border-slate-300 bg-white px-2 text-right font-mono text-xs font-bold tabular-nums"
+                          />
+                        </div>
+                        <div className={draftAccSku === "__CUSTOM__" ? "sm:col-span-1" : "sm:col-span-3 flex justify-end"}>
+                          <button
+                            type="button"
+                            onClick={handleAddDraftItem}
+                            className="inline-flex h-8 w-full items-center justify-center gap-1 rounded-lg bg-[#004C97] px-3 text-xs font-bold text-white hover:bg-[#002F6C] cursor-pointer"
+                          >
+                            <Plus className="h-3.5 w-3.5" />
+                            Thêm
+                          </button>
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   {/* Summary Totals + Internal Note */}
@@ -1219,11 +1775,22 @@ export function QuotesManagerClient({
               ) : (
                 /* TAB 2: WORKSHOP 1D CUTTING PLAN */
                 <div className="overflow-hidden rounded-xl border border-slate-200 bg-white">
-                  <VisualCutPlan
-                    plans={workshopPlans}
-                    kerfMm={kerfMm}
-                    compact
-                  />
+                  {workshopPlans.length === 0 ? (
+                    <div className="p-8 text-center text-xs text-slate-500">
+                      <div className="font-bold text-slate-700">
+                        Chưa có thanh nhôm định hình nào trong đơn để sinh Sơ đồ cắt 1D.
+                      </div>
+                      <p className="mt-1">
+                        Quay lại tab <strong>Tính giá &amp; Báo giá</strong> và thêm mã nhôm cần cắt, hệ thống sẽ tự động tối ưu cây 6m (lưỡi cưa 5mm) ngay lập tức.
+                      </p>
+                    </div>
+                  ) : (
+                    <VisualCutPlan
+                      plans={workshopPlans}
+                      kerfMm={kerfMm}
+                      compact
+                    />
+                  )}
                 </div>
               )}
             </div>

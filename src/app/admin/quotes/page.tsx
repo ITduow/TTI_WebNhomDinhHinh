@@ -13,10 +13,32 @@ export default async function AdminQuotesPage() {
   const session = await getAdminSession();
   if (!session) redirect("/admin/login");
 
-  const quotes = await prisma.quoteRequest.findMany({
-    include: { items: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const [quotes, profiles, accessories] = await Promise.all([
+    prisma.quoteRequest.findMany({
+      include: { items: true },
+      orderBy: { createdAt: "desc" },
+    }),
+    prisma.aluminumProfile.findMany({
+      select: {
+        sku: true,
+        name: true,
+        series: true,
+        slotWidthMm: true,
+        weightPerMeterKg: true,
+        standardLengthM: true,
+      },
+      orderBy: [{ series: "asc" }, { sku: "asc" }],
+    }),
+    prisma.accessory.findMany({
+      select: {
+        sku: true,
+        name: true,
+        category: true,
+        unit: true,
+      },
+      orderBy: [{ category: "asc" }, { sku: "asc" }],
+    }),
+  ]);
 
   const newQuotesCount = quotes.filter((q) => q.status === "NEW").length;
 
@@ -30,9 +52,13 @@ export default async function AdminQuotesPage() {
       adminEmail={session.email}
       newQuotesCount={newQuotesCount}
       title="Trung Tâm Báo Giá & Lệnh Cắt Xưởng"
-      subtitle="Theo dõi Pipeline Kanban, tính giá nhanh theo VNĐ/m hoặc VNĐ/kg kèm VAT và in PDF Báo giá / Lệnh cắt 1D."
+      subtitle="Theo dõi Pipeline Kanban, soạn/thêm dòng nhôm & phụ kiện trực tiếp, tính giá kèm VAT và gửi Email Báo Giá / In Lệnh Cắt 1D."
     >
-      <QuotesManagerClient initialQuotes={serialized} />
+      <QuotesManagerClient
+        initialQuotes={serialized}
+        catalogProfiles={profiles}
+        catalogAccessories={accessories}
+      />
     </AdminShell>
   );
 }

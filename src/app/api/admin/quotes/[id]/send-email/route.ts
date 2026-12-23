@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { z } from "zod";
 import { prisma } from "@/lib/prisma";
 import { sendOfficialQuoteToCustomerEmail } from "@/lib/email";
+import {
+  adminQuoteItemSyncSchema,
+  syncQuoteItemsInTx,
+} from "@/lib/admin-quote-sync";
 
 const sendQuoteEmailSchema = z.object({
   recipientEmail: z.string().trim().email("Email khách hàng không hợp lệ"),
@@ -12,19 +16,7 @@ const sendQuoteEmailSchema = z.object({
   discountVnd: z.coerce.number().int().min(0).optional(),
   grandTotalVnd: z.coerce.number().int().min(0).optional(),
   internalNote: z.string().max(2000).optional().nullable(),
-  items: z
-    .array(
-      z.object({
-        id: z.string(),
-        pricingMode: z
-          .enum(["PER_METER", "PER_KG", "PER_UNIT"])
-          .default("PER_METER"),
-        unitPriceVnd: z.coerce.number().int().min(0).default(0),
-        machiningFeeVnd: z.coerce.number().int().min(0).default(0),
-        lineTotalVnd: z.coerce.number().int().min(0).default(0),
-      })
-    )
-    .optional(),
+  items: z.array(adminQuoteItemSyncSchema).optional(),
 });
 
 export async function POST(
@@ -61,24 +53,22 @@ export async function POST(
 
     const input = parsed.data;
 
-    // 1. Persist latest pricing edits + recipient email before sending
+    // 1. Persist latest items (add/edit/delete) + pricing edits + recipient email before sending
     const updatedQuote = await prisma.$transaction(async (tx) => {
-      if (input.items && input.items.length > 0) {
-        for (const it of input.items) {
-          await tx.quoteItem.update({
-            where: { id: it.id },
-            data: {
-              pricingMode: it.pricingMode,
-              unitPriceVnd: it.unitPriceVnd,
-              machiningFeeVnd: it.machiningFeeVnd,
-              lineTotalVnd: it.lineTotalVnd,
-            },
-          });
-        }
+      let syncedTotals:
+        | { totalMeters: number; estimatedWeightKg: number; subtotalVnd: number }
+        | undefined;
+
+      if (input.items !== undefined) {
+        syncedTotals = await syncQuoteItemsInTx(tx, id, input.items);
       }
 
       const nextStatus =
         existing.status === "NEW" ? "QUOTED" : existing.status;
+
+      const vatRate = input.vatRate ?? existing.vatRate;
+      const shippingFeeVnd = input.shippingFeeVnd ?? existing.shippingFeeVnd;
+      const discountVnd = input.discountVnd ?? existing.discountVnd;
 
       return tx.quoteRequest.update({
         where: { id },
@@ -90,9 +80,15 @@ export async function POST(
             input.internalNote !== undefined
               ? input.internalNote
               : existing.internalNote,
-          vatRate: input.vatRate ?? existing.vatRate,
-          shippingFeeVnd: input.shippingFeeVnd ?? existing.shippingFeeVnd,
-          discountVnd: input.discountVnd ?? existing.discountVnd,
+          vatRate,
+          shippingFeeVnd,
+          discountVnd,
+          ...(syncedTotals
+            ? {
+                totalMeters: syncedTotals.totalMeters,
+                estimatedWeightKg: syncedTotals.estimatedWeightKg,
+              }
+            : {}),
           grandTotalVnd: input.grandTotalVnd ?? existing.grandTotalVnd,
         },
         include: { items: true },
