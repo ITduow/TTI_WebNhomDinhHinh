@@ -262,3 +262,101 @@ export function generateAutoSeoMeta(input: {
 
   return { metaTitle, metaDescription };
 }
+
+export function buildProductEngineeringNotes(profile: {
+  sku: string;
+  name: string;
+  series: string;
+  loadGrade: string;
+  widthMm: number;
+  heightMm: number;
+  slotWidthMm: number;
+  wallThicknessMm: number;
+  weightPerMeterKg: number;
+  standardLengthM: number;
+}): {
+  recommendedUses: string[];
+  engineeringTip: string;
+  machiningOptions: string[];
+} {
+  const skuUpper = profile.sku.toUpperCase();
+  const barKg = formatNumber(
+    profile.weightPerMeterKg * (profile.standardLengthM || 6),
+    2
+  );
+
+  if (skuUpper.startsWith("D28")) {
+    return {
+      recommendedUses: [
+        "Hệ giá kệ Lean / Kaizen, xe đẩy cấp liệu FIFO trong nhà máy điện tử & lắp ráp",
+        "Kệ trượt con lăn (Flow Rack) dễ tháo lắp, tái sử dụng linh hoạt khi thay đổi layout xưởng",
+        "Bàn thao tác nhẹ không hàn, chống gỉ sét trong phòng sạch",
+      ],
+      engineeringTip: `Ống nhôm định hình ${profile.sku} (dày ${profile.wallThicknessMm}mm, ~${formatNumber(
+        profile.weightPerMeterKg,
+        2
+      )} kg/m, ~${barKg} kg/cây 6m) nhẹ hơn ống thép bọc nhựa nhưng không bong lớp phủ và cho độ cứng xoắn cao hơn khi dùng khớp nối nhôm đúc D28.`,
+      machiningOptions: [
+        "Cắt thẳng 90° chuẩn ±0.5mm theo danh sách PO",
+        "Đánh mã số từng đoạn theo bản vẽ lắp ráp kệ Lean",
+        "Cấp kèm khớp nối nhôm đúc D28 và thanh truyền con lăn đồng bộ",
+      ],
+    };
+  }
+
+  if (skuUpper.startsWith("MĐ") || skuUpper.startsWith("MD")) {
+    return {
+      recommendedUses: [
+        "Máng dẫn dây điện, cáp tín hiệu cảm biến và ống khí nén dọc thân máy tự động",
+        "Bọc gọn hệ thống dây điều khiển trên khung bàn thao tác phòng sạch & dây chuyền FDI",
+        "Che chắn cáp động lực chống nhiễu cơ học và tăng tính thẩm mỹ công nghiệp",
+      ],
+      engineeringTip: `Máng điện nhôm ${profile.sku} (${profile.widthMm}×${profile.heightMm}mm, dày ${profile.wallThicknessMm}mm) có bề mặt Anode mờ bạc đồng màu hoàn toàn với khung nhôm 6063-T5, bền vượt trội so với máng nhựa PVC thông thường.`,
+      machiningOptions: [
+        "Cắt lẻ chuẩn chiều dài khung máy (sai số ±0.5mm)",
+        "Khoan lỗ thoát dây / lỗ bắt vít cố định vào rãnh nhôm",
+        "Quấn màng PE chống trầy xước bề mặt Anode",
+      ],
+    };
+  }
+
+  if (skuUpper.startsWith("V")) {
+    return {
+      recommendedUses: [
+        "Nẹp bo góc bảo vệ cạnh bàn thao tác, viền tủ điện và khung tấm nhôm/mica",
+        "Thanh gia cường góc kết cấu, thanh đỡ khay hàng và giá gá cảm biến",
+        "Ốp cạnh kết cấu phòng sạch yêu cầu bề mặt Anode sáng mịn, chống oxy hóa",
+      ],
+      engineeringTip: `Nhôm góc V ${profile.sku} (${profile.widthMm}×${profile.heightMm}mm, dày ${profile.wallThicknessMm}mm, ~${barKg} kg/cây 6m) đảm bảo góc vuông 90° sắc nét, dễ khoan bắt vít tự khoan hoặc bulong M6/M8.`,
+      machiningOptions: [
+        "Cắt vuông 90° hoặc cắt vát góc 45° ghép khung viền",
+        "Khoan lỗ bắt vít theo bước yêu cầu của bản vẽ",
+        "Giao nguyên cây 6m hoặc cắt lẻ đóng bó",
+      ],
+    };
+  }
+
+  const seriesGuide = SERIES_SEO_GUIDES[profile.series];
+  const gradeNote =
+    profile.loadGrade === "H"
+      ? "thuộc phân khúc chịu tải nặng (Heavy), vách dày gia cường chống rung và chịu uốn cao"
+      : profile.loadGrade === "A"
+      ? "thuộc phân khúc vách mỏng tối ưu chi phí cho kết cấu tải nhẹ và khung che chắn"
+      : "có độ dày thành cân bằng giữa độ cứng cơ học và chi phí đầu tư dự án";
+
+  return {
+    recommendedUses: seriesGuide?.applications || [
+      "Khung máy tự động hóa, dây chuyền lắp ráp công nghiệp và đồ gá Jig",
+      "Bàn thao tác phòng sạch ESD, khung che chắn an toàn và băng tải nhà xưởng",
+    ],
+    engineeringTip: `${profile.name} (${profile.widthMm}×${profile.heightMm}mm, rãnh ${profile.slotWidthMm}mm, dày ${profile.wallThicknessMm}mm, ~${formatNumber(
+      profile.weightPerMeterKg,
+      2
+    )} kg/m ≈ ${barKg} kg/cây 6m) ${gradeNote}. Khi thiết kế nhịp dài, khuyến nghị tối ưu chiều dài đoạn cắt trên công cụ 1D (trừ mạch cắt 5mm) để giảm nhôm dư thừa.`,
+    machiningOptions: [
+      "Cắt lẻ CNC 90° / vát 45° dung sai ±0.5mm (mạch cắt lưỡi cưa 5mm)",
+      "Taro ren lỗ tâm đầu thanh (M6 / M8 / M10 / M12) để gắn chân tăng chỉnh & bánh xe",
+      "Khoan lỗ luồn lục giác bắt góc âm (Hidden Connector) theo bản vẽ CAD",
+    ],
+  };
+}

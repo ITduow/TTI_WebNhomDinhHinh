@@ -1,7 +1,8 @@
 "use client";
 
 import React, { useState } from "react";
-import { Plus, Check } from "lucide-react";
+import Link from "next/link";
+import { Plus, Check, ArrowUpRight } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ACCESSORY_CATEGORY_MAP } from "@/lib/constants";
@@ -57,7 +58,8 @@ export function AccessoryCard({
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-xl border border-[#DCE5F0] bg-white shadow-[0_1px_2px_rgba(0,47,108,0.04)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#004C97] hover:shadow-[0_12px_28px_-12px_rgba(0,76,151,0.18)]">
-      <div
+      <Link
+        href={`/phu-kien/${accessory.slug}`}
         className={`relative flex items-center justify-center overflow-hidden border-b border-[#EDF2F8] bg-[#F8FAFD] p-3 ${
           compact ? "aspect-[16/10]" : "aspect-[4/3]"
         }`}
@@ -78,14 +80,28 @@ export function AccessoryCard({
             </Badge>
           )}
         </div>
-      </div>
+      </Link>
 
       <div className="flex flex-1 flex-col p-4">
-        <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#647082]">
-          {ACCESSORY_CATEGORY_MAP.get(accessory.category) || accessory.category}
+        <div className="flex items-center justify-between gap-2">
+          <div className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[#647082]">
+            {ACCESSORY_CATEGORY_MAP.get(accessory.category) || accessory.category}
+          </div>
+          <Link
+            href={`/phu-kien/${accessory.slug}`}
+            className="inline-flex items-center gap-0.5 text-[11px] font-semibold text-[#004C97] hover:underline"
+          >
+            Chi tiết
+            <ArrowUpRight className="h-3 w-3" />
+          </Link>
         </div>
         <h3 className="mt-1 text-sm font-bold leading-snug text-[#002F6C]">
-          {accessory.name}
+          <Link
+            href={`/phu-kien/${accessory.slug}`}
+            className="hover:text-[#004C97] hover:underline"
+          >
+            {accessory.name}
+          </Link>
         </h3>
         {!compact && accessory.description && (
           <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-[#647082]">

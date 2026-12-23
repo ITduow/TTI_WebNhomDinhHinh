@@ -367,6 +367,7 @@ export function SiteHeader() {
 
             {[
               { href: "/bang-cat-bao-gia", label: "Bảng cắt 1D" },
+              { href: "/kien-thuc", label: "Kiến thức" },
               { href: "/gioi-thieu", label: "Kho xưởng" },
               { href: "/lien-he", label: "Liên hệ" },
             ].map((item) => {
@@ -376,7 +377,7 @@ export function SiteHeader() {
                   key={item.href}
                   href={item.href}
                   onMouseEnter={() => setOpenMenu(null)}
-                  className={`relative inline-flex items-center px-4 text-[13.5px] font-semibold transition-colors ${
+                  className={`relative inline-flex items-center px-3.5 text-[13.5px] font-semibold transition-colors ${
                     active
                       ? "text-[#004C97]"
                       : "text-[#3F4756] hover:text-[#004C97]"
@@ -554,6 +555,13 @@ export function SiteHeader() {
                     >
                       Mở Công cụ Bảng Cắt <ArrowRight className="h-3.5 w-3.5" />
                     </Link>
+                    <Link
+                      href="/bang-tra-trong-luong"
+                      onClick={() => setOpenMenu(null)}
+                      className="mt-1.5 flex items-center gap-1 text-xs font-semibold text-[#3F4756] hover:text-[#004C97] hover:underline"
+                    >
+                      Bảng tra trọng lượng 87 mã 6063-T5 <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
                   </div>
                 </div>
               </div>
@@ -569,6 +577,8 @@ export function SiteHeader() {
                 { href: "/nhom-dinh-hinh", label: "Catalog 87 Mã Nhôm Định Hình" },
                 { href: "/phu-kien", label: "Phụ Kiện Lắp Ráp Đồng Bộ" },
                 { href: "/bang-cat-bao-gia", label: "Công Cụ Bảng Cắt 1D & Báo Giá" },
+                { href: "/bang-tra-trong-luong", label: "Bảng Tra Trọng Lượng 87 Mã 6063-T5" },
+                { href: "/kien-thuc", label: "Kiến Thức Kỹ Thuật Nhôm Định Hình" },
                 { href: "/gioi-thieu", label: "Kho Xưởng Biên Hòa & Năng Lực" },
                 { href: "/lien-he", label: "Liên Hệ B2B & Google Maps" },
               ].map((item) => (
@@ -737,7 +747,7 @@ export function SiteHeader() {
                   {results.accessories.map((acc) => (
                     <Link
                       key={acc.id}
-                      href={`/phu-kien?q=${encodeURIComponent(acc.sku)}`}
+                      href={`/phu-kien/${acc.slug}`}
                       onClick={() => setSearchModalOpen(false)}
                       className="flex items-center justify-between gap-3 px-4 py-2.5 transition-colors hover:bg-[#F4F7FB]"
                     >

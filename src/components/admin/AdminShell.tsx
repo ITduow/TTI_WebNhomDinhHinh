@@ -19,6 +19,7 @@ import {
   ArrowRight,
   Database,
   Settings,
+  BookOpen,
 } from "lucide-react";
 import { TtiLogo } from "@/components/brand/TtiLogo";
 import { COMPANY_INFO } from "@/lib/constants";
@@ -51,6 +52,12 @@ const QUICK_COMMANDS = [
     href: "/admin/products",
     group: "Điều hướng",
     icon: Layers,
+  },
+  {
+    label: "Quản lý Bài viết Kỹ thuật & SEO",
+    href: "/admin/articles",
+    group: "Điều hướng",
+    icon: BookOpen,
   },
   {
     label: "Cài đặt, Đổi mật khẩu & Tài khoản nhân viên",
@@ -143,6 +150,12 @@ export function AdminShell({
       href: "/admin/products",
       label: "Catalog Nhôm & Phụ kiện",
       icon: Layers,
+      exact: false,
+    },
+    {
+      href: "/admin/articles",
+      label: "Bài viết Kỹ thuật SEO",
+      icon: BookOpen,
       exact: false,
     },
     {

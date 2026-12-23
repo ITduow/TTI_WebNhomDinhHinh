@@ -112,6 +112,20 @@ export function SiteFooter() {
                 <span>Công cụ Bảng cắt 1D</span>
                 <ArrowUpRight className="h-3.5 w-3.5" />
               </Link>
+              <Link
+                href="/bang-tra-trong-luong"
+                className="flex items-center justify-between py-1 text-blue-100 hover:text-white"
+              >
+                <span>Bảng tra trọng lượng 87 mã</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-blue-300" />
+              </Link>
+              <Link
+                href="/kien-thuc"
+                className="flex items-center justify-between py-1 text-blue-100 hover:text-white"
+              >
+                <span>Kiến thức kỹ thuật 6063-T5</span>
+                <ArrowUpRight className="h-3.5 w-3.5 text-blue-300" />
+              </Link>
             </div>
           </div>
 
@@ -161,7 +175,13 @@ export function SiteFooter() {
             © {new Date().getFullYear()} {COMPANY_INFO.name} — MST{" "}
             {COMPANY_INFO.taxCode}
           </div>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <Link href="/bang-tra-trong-luong" className="hover:text-white">
+              Bảng tra kg/m
+            </Link>
+            <Link href="/kien-thuc" className="hover:text-white">
+              Kiến thức
+            </Link>
             <Link href="/gioi-thieu" className="hover:text-white">
               Kho xưởng
             </Link>

@@ -161,3 +161,110 @@ export async function getAccessoriesFiltered(filters: {
     return [];
   }
 }
+
+export async function getAccessoryBySlug(slug: string) {
+  try {
+    const accessory = await prisma.accessory.findFirst({
+      where: { slug, isActive: true },
+      include: {
+        profiles: {
+          where: { profile: { isActive: true } },
+          include: {
+            profile: true,
+          },
+          orderBy: { profile: { sku: "asc" } },
+        },
+      },
+    });
+    if (!accessory) return null;
+
+    const relatedAccessories = await prisma.accessory.findMany({
+      where: {
+        isActive: true,
+        category: accessory.category,
+        id: { not: accessory.id },
+      },
+      take: 4,
+      orderBy: { sku: "asc" },
+    });
+
+    return {
+      accessory,
+      compatibleProfiles: accessory.profiles.map((p) => p.profile),
+      relatedAccessories,
+    };
+  } catch {
+    return null;
+  }
+}
+
+export async function getAllActiveProfilesForWeightTable() {
+  try {
+    return await prisma.aluminumProfile.findMany({
+      where: { isActive: true },
+      select: {
+        id: true,
+        sku: true,
+        slug: true,
+        name: true,
+        series: true,
+        loadGrade: true,
+        widthMm: true,
+        heightMm: true,
+        slotWidthMm: true,
+        wallThicknessMm: true,
+        weightPerMeterKg: true,
+        standardLengthM: true,
+        alloy: true,
+        surfaceFinish: true,
+      },
+      orderBy: [{ series: "asc" }, { weightPerMeterKg: "asc" }, { sku: "asc" }],
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function getPublishedArticles(category?: string) {
+  try {
+    return await prisma.article.findMany({
+      where: {
+        isPublished: true,
+        ...(category ? { category } : {}),
+      },
+      orderBy: { publishedAt: "desc" },
+    });
+  } catch {
+    return [];
+  }
+}
+
+export async function getArticleBySlug(slug: string) {
+  try {
+    const article = await prisma.article.findFirst({
+      where: { slug, isPublished: true },
+    });
+    if (!article) return null;
+
+    const [relatedProfiles, otherArticles] = await Promise.all([
+      article.relatedSkus.length > 0
+        ? prisma.aluminumProfile.findMany({
+            where: {
+              isActive: true,
+              sku: { in: article.relatedSkus },
+            },
+            orderBy: { sku: "asc" },
+          })
+        : Promise.resolve([]),
+      prisma.article.findMany({
+        where: { isPublished: true, id: { not: article.id } },
+        take: 4,
+        orderBy: { publishedAt: "desc" },
+      }),
+    ]);
+
+    return { article, relatedProfiles, otherArticles };
+  } catch {
+    return null;
+  }
+}

@@ -14,6 +14,7 @@ import { SiteFooter } from "@/components/layout/SiteFooter";
 import { CuttingListDrawer } from "@/components/cutting-list/CuttingListDrawer";
 import { FloatingContactDock } from "@/components/layout/FloatingContactDock";
 import { Toaster } from "@/components/ui/Toaster";
+import { GoogleAnalytics } from "@/components/analytics/GoogleAnalytics";
 import { COMPANY_INFO } from "@/lib/constants";
 import { DEFAULT_OG_IMAGE, getSiteUrl } from "@/lib/seo";
 
@@ -94,6 +95,9 @@ export default function RootLayout({
         <CuttingListDrawer />
         <FloatingContactDock />
         <Toaster />
+        <GoogleAnalytics
+          measurementId={process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID}
+        />
       </body>
     </html>
   );

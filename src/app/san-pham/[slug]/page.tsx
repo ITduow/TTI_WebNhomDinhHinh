@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import { COMPANY_INFO, SERIES_MAP } from "@/lib/constants";
 import {
+  buildProductEngineeringNotes,
   buildProductFaqs,
   DEFAULT_OG_IMAGE,
   getSiteUrl,
@@ -112,6 +113,7 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
   );
 
   const faqs = buildProductFaqs(profile, compatibleAccessories);
+  const engineeringNotes = buildProductEngineeringNotes(profile);
 
   // JSON-LD Product + BreadcrumbList + FAQPage for B2B Industrial SEO
   const productJsonLd = {
@@ -477,6 +479,69 @@ export default async function ProductDetailPage({ params }: ProductPageProps) {
             ))}
           </div>
         )}
+      </section>
+
+      {/* Engineering Application & Machining Notes (Deep SEO Content) */}
+      <section className="mt-12 border-t border-slate-200 pt-10">
+        <div className="rounded-2xl border border-[#DCE5F0] bg-[#F8FAFD] p-5 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div className="font-mono text-[11px] font-bold uppercase tracking-wider text-[#004C97]">
+                ỨNG DỤNG KỸ THUẬT &amp; GIA CÔNG TẠI XƯỞNG BIÊN HÒA
+              </div>
+              <h2 className="mt-1 text-lg font-extrabold text-[#002F6C] sm:text-xl">
+                Tư Vấn Chọn &amp; Gia Công {profile.name}
+              </h2>
+            </div>
+            <div className="flex flex-wrap gap-2 text-xs">
+              <Link
+                href="/bang-tra-trong-luong"
+                className="rounded-lg border border-[#C8D7E8] bg-white px-3 py-1.5 font-bold text-[#004C97] hover:bg-[#EAF2FB]"
+              >
+                So sánh bảng trọng lượng 87 mã
+              </Link>
+              <Link
+                href="/kien-thuc"
+                className="rounded-lg border border-[#C8D7E8] bg-white px-3 py-1.5 font-bold text-[#002F6C] hover:bg-[#EAF2FB]"
+              >
+                Tài liệu kỹ thuật 6063-T5
+              </Link>
+            </div>
+          </div>
+
+          <p className="mt-3 text-sm leading-relaxed text-[#3F4756]">
+            {engineeringNotes.engineeringTip}
+          </p>
+
+          <div className="mt-4 grid gap-4 md:grid-cols-2">
+            <div className="rounded-xl border border-[#DCE5F0] bg-white p-4">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#002F6C]">
+                Ứng dụng thực tế phù hợp nhất
+              </h3>
+              <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
+                {engineeringNotes.recommendedUses.map((useItem) => (
+                  <li key={useItem} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-[#004C97]" />
+                    <span>{useItem}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+            <div className="rounded-xl border border-[#DCE5F0] bg-white p-4">
+              <h3 className="text-xs font-extrabold uppercase tracking-wider text-[#002F6C]">
+                Hỗ trợ gia công CNC sẵn tại kho TTI
+              </h3>
+              <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-slate-700 sm:text-sm">
+                {engineeringNotes.machiningOptions.map((opt) => (
+                  <li key={opt} className="flex items-start gap-2">
+                    <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" />
+                    <span>{opt}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </div>
       </section>
 
       {/* Technical FAQ Accordion (Matched 1:1 with FAQPage JSON-LD) */}

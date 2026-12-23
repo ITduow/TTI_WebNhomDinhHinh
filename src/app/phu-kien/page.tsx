@@ -73,7 +73,7 @@ export default async function AccessoriesPage({
         "@type": "ListItem",
         position: idx + 1,
         name: `${acc.name} (${acc.sku})`,
-        url: `${siteUrl}/phu-kien?category=${acc.category}`,
+        url: `${siteUrl}/phu-kien/${acc.slug}`,
       })),
     },
   };

@@ -7,7 +7,6 @@ export const dynamic = "force-dynamic";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getSiteUrl();
-
   const now = new Date();
 
   const staticRoutes: MetadataRoute.Sitemap = [
@@ -36,6 +35,18 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       priority: 0.9,
     },
     {
+      url: `${baseUrl}/bang-tra-trong-luong`,
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/kien-thuc`,
+      lastModified: now,
+      changeFrequency: "weekly",
+      priority: 0.85,
+    },
+    {
       url: `${baseUrl}/gioi-thieu`,
       lastModified: now,
       changeFrequency: "monthly",
@@ -56,16 +67,36 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ];
 
   try {
-    const profiles = await prisma.aluminumProfile.findMany({
-      where: { isActive: true },
-      select: {
-        slug: true,
-        updatedAt: true,
-        images: true,
-        crossSectionImage: true,
-      },
-      orderBy: [{ series: "asc" }, { sku: "asc" }],
-    });
+    const [profiles, accessories, articles] = await Promise.all([
+      prisma.aluminumProfile.findMany({
+        where: { isActive: true },
+        select: {
+          slug: true,
+          updatedAt: true,
+          images: true,
+          crossSectionImage: true,
+        },
+        orderBy: [{ series: "asc" }, { sku: "asc" }],
+      }),
+      prisma.accessory.findMany({
+        where: { isActive: true },
+        select: {
+          slug: true,
+          updatedAt: true,
+          image: true,
+        },
+        orderBy: [{ category: "asc" }, { sku: "asc" }],
+      }),
+      prisma.article.findMany({
+        where: { isPublished: true },
+        select: {
+          slug: true,
+          updatedAt: true,
+          coverImage: true,
+        },
+        orderBy: { publishedAt: "desc" },
+      }),
+    ]);
 
     const productRoutes: MetadataRoute.Sitemap = profiles.map((p) => {
       const imageUrls = Array.from(
@@ -85,7 +116,28 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       };
     });
 
-    return [...staticRoutes, ...productRoutes];
+    const accessoryRoutes: MetadataRoute.Sitemap = accessories.map((a) => ({
+      url: `${baseUrl}/phu-kien/${a.slug}`,
+      lastModified: a.updatedAt,
+      changeFrequency: "monthly",
+      priority: 0.75,
+      ...(a.image ? { images: [toAbsoluteUrl(a.image)] } : {}),
+    }));
+
+    const articleRoutes: MetadataRoute.Sitemap = articles.map((art) => ({
+      url: `${baseUrl}/kien-thuc/${art.slug}`,
+      lastModified: art.updatedAt,
+      changeFrequency: "monthly",
+      priority: 0.8,
+      ...(art.coverImage ? { images: [toAbsoluteUrl(art.coverImage)] } : {}),
+    }));
+
+    return [
+      ...staticRoutes,
+      ...productRoutes,
+      ...accessoryRoutes,
+      ...articleRoutes,
+    ];
   } catch {
     return staticRoutes;
   }

@@ -144,3 +144,24 @@ model AdminUser {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 }
+
+model Article {
+  id              String   @id @default(cuid())
+  slug            String   @unique
+  title           String
+  excerpt         String
+  content         String
+  category        String   @default("ky-thuat") // "ky-thuat" | "so-sanh" | "phu-kien" | "huong-dan"
+  coverImage      String?
+  relatedSkus     String[]
+  metaTitle       String?
+  metaDescription String?
+  readingMinutes  Int      @default(5)
+  isPublished     Boolean  @default(true)
+  publishedAt     DateTime @default(now())
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([category])
+  @@index([isPublished, publishedAt])
+}

@@ -206,6 +206,61 @@ export default async function HomePage() {
     },
   };
 
+  const localBusinessJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "HardwareStore",
+    "@id": `${siteUrl}/#localbusiness`,
+    name: COMPANY_INFO.name,
+    alternateName: "Kho Nhôm Định Hình Công Nghiệp TTI Việt Nam — Biên Hòa",
+    url: siteUrl,
+    logo: toAbsoluteUrl("/icon-512.png"),
+    image: [
+      toAbsoluteUrl("/images/factory/tti-warehouse-wide.jpg"),
+      toAbsoluteUrl("/images/factory/tti-bandsaw-cutting.jpg"),
+    ],
+    telephone: `+84${COMPANY_INFO.hotlines[0].tel.slice(1)}`,
+    email: COMPANY_INFO.quoteEmail,
+    priceRange: "$$",
+    hasMap: COMPANY_INFO.googleMapsUrl,
+    address: {
+      "@type": "PostalAddress",
+      streetAddress: "Số 29, Tổ 23, Khu Phố Ông Hường, Phường Trảng Dài",
+      addressLocality: "TP. Biên Hòa",
+      addressRegion: "Đồng Nai",
+      postalCode: "76163",
+      addressCountry: "VN",
+    },
+    geo: {
+      "@type": "GeoCoordinates",
+      latitude: 11.0055704,
+      longitude: 106.8726042,
+    },
+    openingHoursSpecification: [
+      {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+        ],
+        opens: "08:00",
+        closes: "17:00",
+      },
+    ],
+    areaServed: [
+      "TP. Biên Hòa, Đồng Nai",
+      "KCN Amata, Đồng Nai",
+      "KCN Biên Hòa 1 & 2",
+      "KCN Long Thành & Nhơn Trạch",
+      "Bình Dương (VSIP 1, VSIP 2, Sóng Thần)",
+      "TP. Hồ Chí Minh (Khu Công Nghệ Cao)",
+      "Long An & Toàn quốc",
+    ],
+  };
+
   return (
     <div className="bg-white">
       <script
@@ -215,6 +270,10 @@ export default async function HomePage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(localBusinessJsonLd) }}
       />
       {/* 1. LUMINOUS SAPPHIRE BRAND HERO (100% Harmonized with TTI Industrial Logo) */}
       <section className="bg-tti-hero border-b border-[#DCE5F0]">

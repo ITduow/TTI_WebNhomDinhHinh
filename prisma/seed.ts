@@ -1,6 +1,7 @@
 import { PrismaClient } from "@prisma/client";
 import bcrypt from "bcryptjs";
 import { EXCEL_NEW_PROFILES, EXCEL_WEIGHT_SYNC } from "./excel-profiles";
+import { PILLAR_SEO_ARTICLES } from "./articles-seed-data";
 
 const prisma = new PrismaClient();
 
@@ -769,6 +770,21 @@ async function main() {
     });
     console.log("✅ Seeded 1 đơn báo giá mẫu cho trang quản trị /admin/quotes.");
   }
+
+  // 6. Seed 6 Pillar SEO Technical Articles (preserve admin edits on re-run)
+  for (let i = 0; i < PILLAR_SEO_ARTICLES.length; i++) {
+    const art = PILLAR_SEO_ARTICLES[i];
+    await prisma.article.upsert({
+      where: { slug: art.slug },
+      update: {},
+      create: {
+        ...art,
+        isPublished: true,
+        publishedAt: new Date(Date.now() - i * 24 * 60 * 60 * 1000),
+      },
+    });
+  }
+  console.log(`✅ Seeded ${PILLAR_SEO_ARTICLES.length} bài viết kiến thức kỹ thuật chuẩn SEO.`);
 
   console.log("🎉 Seed hoàn tất!");
 }
