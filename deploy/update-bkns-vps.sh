@@ -16,7 +16,16 @@ echo "▶ [2/4] Rebuild & khởi động lại ứng dụng..."
 docker compose up -d --build
 
 echo "▶ [3/4] Cập nhật schema & đồng bộ dữ liệu..."
-docker exec tti-nhom-web node ./node_modules/prisma/build/index.js db push
+set -a
+# shellcheck disable=SC1091
+source "${APP_DIR}/.env"
+set +a
+
+docker run --rm --network container:tti-nhom-postgres \
+  -e DATABASE_URL="postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@127.0.0.1:5432/${POSTGRES_DB}?schema=public" \
+  -v "${APP_DIR}/prisma:/app/prisma" -w /app \
+  node:22-alpine sh -c "apk add --no-cache openssl >/dev/null 2>&1 && npx --yes prisma@6.19.3 db push --skip-generate"
+
 docker exec tti-nhom-web node prisma-dist/seed.js
 
 echo "▶ [4/4] Dọn dẹp image cũ tiết kiệm SSD 25GB..."

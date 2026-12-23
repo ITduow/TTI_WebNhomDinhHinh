@@ -133,7 +133,16 @@ done
 
 # 6. Đồng bộ Schema & Seed 87 mã nhôm + 17 phụ kiện + tài khoản Admin
 echo "▶ [6/8] Đồng bộ PostgreSQL Schema & Seed 87 mã nhôm định hình..."
-docker exec tti-nhom-web node ./node_modules/prisma/build/index.js db push
+set -a
+# shellcheck disable=SC1091
+source "${APP_DIR}/.env"
+set +a
+
+docker run --rm --network container:tti-nhom-postgres \
+  -e DATABASE_URL="postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@127.0.0.1:5432/${POSTGRES_DB}?schema=public" \
+  -v "${APP_DIR}/prisma:/app/prisma" -w /app \
+  node:22-alpine sh -c "apk add --no-cache openssl >/dev/null 2>&1 && npx --yes prisma@6.19.3 db push --skip-generate"
+
 docker exec tti-nhom-web node prisma-dist/seed.js
 
 # 7. Cấu hình Nginx Reverse Proxy & cấp SSL Let's Encrypt tự gia hạn
