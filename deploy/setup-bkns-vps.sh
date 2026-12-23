@@ -3,24 +3,22 @@
 # TTI VIỆT NAM — Automated Deploy Script for BKNS Cloud VPS (VPS MMO2: 1 Core / 2GB RAM / 25GB SSD)
 # OS: Ubuntu 22.04 / 24.04 or Debian 12 (run as root)
 # Usage:
-#   sudo bash deploy/setup-bkns-vps.sh <domain> [ssl-email]
-# Example:
-#   sudo bash deploy/setup-bkns-vps.sh nhomdinhhinh.ttivietnam.vn tiptopindustrials@gmail.com
+#   sudo bash deploy/setup-bkns-vps.sh ttivn.com.vn tiptopindustrials@gmail.com
 # =============================================================================
 
 set -euo pipefail
 
-DOMAIN="${1:-}"
+DOMAIN="${1:-ttivn.com.vn}"
 SSL_EMAIL="${2:-tiptopindustrials@gmail.com}"
 APP_DIR="/opt/tti-nhom"
 
 if [[ "$(id -u)" -ne 0 ]]; then
-  echo "❌ Vui lòng chạy script bằng quyền root (sudo bash deploy/setup-bkns-vps.sh <domain>)."
+  echo "❌ Vui lòng chạy script bằng quyền root (sudo bash deploy/setup-bkns-vps.sh ttivn.com.vn)."
   exit 1
 fi
 
 if [[ -z "$DOMAIN" ]]; then
-  read -rp "🌐 Nhập tên miền website (VD: nhomdinhhinh.ttivietnam.vn): " DOMAIN
+  read -rp "🌐 Nhập tên miền website (VD: ttivn.com.vn): " DOMAIN
 fi
 
 if [[ -z "$DOMAIN" ]]; then
@@ -135,7 +133,7 @@ cat > "$NGINX_SITE" <<EOF
 server {
     listen 80;
     listen [::]:80;
-    server_name ${DOMAIN};
+    server_name ${DOMAIN} www.${DOMAIN};
 
     client_max_body_size 15M;
 
@@ -171,18 +169,20 @@ ln -sf "$NGINX_SITE" "/etc/nginx/sites-enabled/${DOMAIN}"
 rm -f /etc/nginx/sites-enabled/default
 nginx -t && systemctl reload nginx
 
-echo "🔒 Đang cấp chứng chỉ SSL miễn phí (Let's Encrypt) cho ${DOMAIN}..."
-if certbot --nginx -d "${DOMAIN}" --non-interactive --agree-tos -m "${SSL_EMAIL}" --redirect; then
+echo "🔒 Đang cấp chứng chỉ SSL miễn phí (Let's Encrypt) cho ${DOMAIN} & www.${DOMAIN}..."
+if certbot --nginx -d "${DOMAIN}" -d "www.${DOMAIN}" --non-interactive --agree-tos -m "${SSL_EMAIL}" --redirect; then
+  echo "✅ Đã bật HTTPS thành công cho https://${DOMAIN} (và www.${DOMAIN})"
+elif certbot --nginx -d "${DOMAIN}" --non-interactive --agree-tos -m "${SSL_EMAIL}" --redirect; then
   echo "✅ Đã bật HTTPS thành công cho https://${DOMAIN}"
 else
   echo "⚠️  Chưa cấp được SSL (có thể bản ghi A DNS của ${DOMAIN} chưa trỏ về IP VPS này)."
   echo "    Sau khi trỏ DNS xong, chỉ cần chạy lại:"
-  echo "    sudo certbot --nginx -d ${DOMAIN} --redirect"
+  echo "    sudo certbot --nginx -d ${DOMAIN} -d www.${DOMAIN} --redirect"
 fi
 
 # 8. Cài cron backup DB 02:00 sáng & dọn cache Docker tiết kiệm SSD 25GB
 echo "▶ [8/8] Cài đặt sao lưu PostgreSQL tự động 02:00 hàng ngày & dọn cache Docker..."
-chmod +x "${APP_DIR}/scripts/backup-db.sh" "${APP_DIR}/scripts/restore-db.sh" "${APP_DIR}/deploy/update-bkns-vps.sh"
+chmod +x "${APP_DIR}/scripts/backup-db.sh" "${APP_DIR}/scripts/restore-db.sh" "${APP_DIR}/deploy/update-bkns-vps.sh" "${APP_DIR}/deploy/setup-gdrive-backup.sh"
 (crontab -l 2>/dev/null | grep -v 'backup-db.sh'; echo "0 2 * * * ${APP_DIR}/scripts/backup-db.sh >> /var/log/tti-backup.log 2>&1") | crontab -
 docker image prune -f >/dev/null 2>&1 || true
 

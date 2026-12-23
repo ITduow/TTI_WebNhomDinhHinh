@@ -469,7 +469,7 @@ export function AdminSettingsClient({
                   <Input
                     type="email"
                     required
-                    placeholder="Email đăng nhập (VD: chau@ttivietnam.vn)"
+                    placeholder="Email đăng nhập (VD: chau@ttivn.com.vn)"
                     value={staffEmail}
                     onChange={(e) => setStaffEmail(e.target.value)}
                   />

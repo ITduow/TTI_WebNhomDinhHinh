@@ -5,7 +5,7 @@ export const DEFAULT_OG_IMAGE = "/images/brand/tti-brand-banner.jpg";
 
 export function getSiteUrl(): string {
   return (
-    process.env.NEXT_PUBLIC_SITE_URL || "https://nhomdinhhinh.ttivietnam.vn"
+    process.env.NEXT_PUBLIC_SITE_URL || "https://ttivn.com.vn"
   ).replace(/\/+$/, "");
 }
 

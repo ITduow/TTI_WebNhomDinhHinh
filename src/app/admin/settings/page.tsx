@@ -54,7 +54,7 @@ export default async function AdminSettingsPage() {
 
   const resendConfigured = Boolean(process.env.RESEND_API_KEY);
   const siteUrl =
-    process.env.NEXT_PUBLIC_SITE_URL || "https://nhomdinhhinh.ttivietnam.vn";
+    process.env.NEXT_PUBLIC_SITE_URL || "https://ttivn.com.vn";
 
   return (
     <AdminShell

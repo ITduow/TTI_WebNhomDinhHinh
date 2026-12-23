@@ -1581,7 +1581,7 @@ export function ProductsManagerClient({
                             TTI Việt Nam — Nhôm Định Hình Công Nghiệp
                           </div>
                           <div className="truncate font-mono text-[10px] text-slate-500">
-                            nhomdinhhinh.ttivietnam.vn › san-pham › {previewSlug}
+                            ttivn.com.vn › san-pham › {previewSlug}
                           </div>
                         </div>
                       </div>

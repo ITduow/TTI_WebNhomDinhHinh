@@ -20,7 +20,7 @@ import { FactoryGallery } from "@/components/company/FactoryGallery";
 import { GoogleMapsEmbed } from "@/components/company/GoogleMapsEmbed";
 
 const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL || "https://nhomdinhhinh.ttivietnam.vn";
+  process.env.NEXT_PUBLIC_SITE_URL || "https://ttivn.com.vn";
 
 export const metadata: Metadata = {
   title:
