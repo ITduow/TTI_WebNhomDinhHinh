@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="100%" stop-color="#EEF4FB" />
+    </linearGradient>
+    <linearGradient id="ttiBlue" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#0A6ED1" />
+      <stop offset="50%" stop-color="#004C97" />
+      <stop offset="100%" stop-color="#002F6C" />
+    </linearGradient>
+    <linearGradient id="ttiSteel" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#3F4756" />
+      <stop offset="50%" stop-color="#647082" />
+      <stop offset="100%" stop-color="#2D3542" />
+    </linearGradient>
+  </defs>
+
+  <!-- Rounded Industrial Badge (crisp on both light and dark browser tabs) -->
+  <rect x="14" y="14" width="484" height="484" rx="108" fill="url(#bgGrad)" stroke="#004C97" stroke-width="24" />
+
+  <!-- Authentic TTI Brand Mark (Bold Italic TTI + Dual Orbital Arcs) -->
+  <g transform="translate(8, 146) scale(2.36, 2.95)">
+    <g transform="skewX(-12) translate(16, 0)">
+      <path d="M24 10 H80 L77 21 H57 L48 53 H33 L42 21 H21 Z" fill="url(#ttiBlue)" />
+      <path d="M84 10 H140 L137 21 H117 L108 53 H93 L102 21 H81 Z" fill="url(#ttiBlue)" />
+      <path d="M145 10 H161 L149 53 H133 Z" fill="url(#ttiBlue)" />
+    </g>
+    <path
+      d="M36 45 C14 55 34 67 104 63 C162 59 194 45 178 33 C188 43 158 54 104 58 C48 62 24 53 36 45 Z"
+      fill="#0066C0"
+    />
+    <path
+      d="M28 42 C2 55 28 71 104 67 C174 63 206 44 182 30 C197 43 166 58 104 62 C38 66 14 54 28 42 Z"
+      fill="url(#ttiSteel)"
+    />
+  </g>
+</svg>

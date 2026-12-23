@@ -165,7 +165,7 @@ export default async function HomePage() {
     name: COMPANY_INFO.name,
     alternateName: COMPANY_INFO.shortName,
     url: siteUrl,
-    logo: toAbsoluteUrl(DEFAULT_OG_IMAGE),
+    logo: toAbsoluteUrl("/icon-512.png"),
     image: toAbsoluteUrl(DEFAULT_OG_IMAGE),
     taxID: COMPANY_INFO.taxCode,
     email: COMPANY_INFO.quoteEmail,
