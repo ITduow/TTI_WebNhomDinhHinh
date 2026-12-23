@@ -2,7 +2,10 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createQuoteSchema } from "@/lib/validators";
 import { calculateCutMetrics, generateQuoteCode } from "@/lib/utils";
-import { sendQuoteNotificationEmail } from "@/lib/email";
+import {
+  sendCustomerQuoteReceiptEmail,
+  sendQuoteNotificationEmail,
+} from "@/lib/email";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 
 const QUOTE_LIMIT = 5;
@@ -136,10 +139,14 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // Trigger Resend email notification (non-blocking failure)
-    let emailStatus: { sent: boolean; skipped?: boolean } = { sent: false };
+    // Trigger Resend emails: (1) Internal notification to TTI + (2) Receipt confirmation to Customer
+    let emailStatus: {
+      sent: boolean;
+      customerSent?: boolean;
+      skipped?: boolean;
+    } = { sent: false };
     try {
-      const res = await sendQuoteNotificationEmail({
+      const mailPayload = {
         quoteCode: createdQuote.quoteCode,
         customerName: createdQuote.customerName,
         companyName: createdQuote.companyName,
@@ -151,8 +158,29 @@ export async function POST(request: NextRequest) {
         totalMeters: createdQuote.totalMeters,
         estimatedWeightKg: createdQuote.estimatedWeightKg,
         items: createdQuote.items,
-      });
-      emailStatus = { sent: res.sent, skipped: res.skipped };
+      };
+
+      const [companyRes, customerRes] = await Promise.allSettled([
+        sendQuoteNotificationEmail(mailPayload),
+        createdQuote.email
+          ? sendCustomerQuoteReceiptEmail(mailPayload)
+          : Promise.resolve({ sent: false, skipped: true }),
+      ]);
+
+      const companyVal =
+        companyRes.status === "fulfilled"
+          ? companyRes.value
+          : { sent: false, skipped: false };
+      const customerVal =
+        customerRes.status === "fulfilled"
+          ? customerRes.value
+          : { sent: false, skipped: true };
+
+      emailStatus = {
+        sent: companyVal.sent,
+        customerSent: customerVal.sent,
+        skipped: companyVal.skipped,
+      };
     } catch (mailError) {
       console.error("Failed sending quote email:", mailError);
     }

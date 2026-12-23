@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState } from "react";
 import {
   Download,
   FileText,
@@ -19,6 +19,7 @@ import {
   Calculator,
   Scissors,
   Save,
+  Send,
 } from "lucide-react";
 import { COMPANY_INFO, QUOTE_STATUS_LABELS } from "@/lib/constants";
 import { formatNumber } from "@/lib/utils";
@@ -101,6 +102,19 @@ export function QuotesManagerClient({
   const [savedNotice, setSavedNotice] = useState(false);
   const [copiedReply, setCopiedReply] = useState(false);
   const [updatingId, setUpdatingId] = useState<string | null>(null);
+  const [emailPanelOpen, setEmailPanelOpen] = useState(false);
+  const [emailRecipient, setEmailRecipient] = useState("");
+  const [emailCustomMessage, setEmailCustomMessage] = useState("");
+  const [sendingEmail, setSendingEmail] = useState(false);
+  const [emailFeedback, setEmailFeedback] = useState<{
+    type: "success" | "error";
+    text: string;
+  } | null>(null);
+
+  useEffect(() => {
+    setEmailPanelOpen(false);
+    setEmailFeedback(null);
+  }, [selectedQuote?.id]);
 
   const visibleQuotes = useMemo(() => {
     const q = searchQ.trim().toLowerCase();
@@ -230,6 +244,91 @@ export function QuotesManagerClient({
       }
     } finally {
       setSavingQuote(false);
+    }
+  };
+
+  const handleOpenEmailPanel = () => {
+    if (!selectedQuote) return;
+    setEmailRecipient(selectedQuote.email || "");
+    setEmailCustomMessage(
+      "Kính gửi Quý khách bảng báo giá chi tiết nhôm định hình 6063-T5 và phụ kiện đồng bộ theo yêu cầu. Hàng sẵn kho Biên Hòa, hỗ trợ cắt máy ±0.5mm và giao nhanh tận nơi."
+    );
+    setEmailFeedback(null);
+    setEmailPanelOpen((prev) => !prev);
+  };
+
+  const handleSendQuoteEmail = async () => {
+    if (!selectedQuote) return;
+    const recipient = emailRecipient.trim();
+    if (!recipient) {
+      setEmailFeedback({
+        type: "error",
+        text: "Vui lòng nhập địa chỉ email của khách hàng.",
+      });
+      return;
+    }
+
+    setSendingEmail(true);
+    setEmailFeedback(null);
+    try {
+      const itemsPayload = selectedQuote.items.map((it) => ({
+        id: it.id,
+        pricingMode: it.pricingMode || "PER_METER",
+        unitPriceVnd: it.unitPriceVnd || 0,
+        machiningFeeVnd: it.machiningFeeVnd || 0,
+        lineTotalVnd: computeItemLineTotal(it),
+      }));
+
+      const res = await fetch(
+        `/api/admin/quotes/${selectedQuote.id}/send-email`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            recipientEmail: recipient,
+            customMessage: emailCustomMessage.trim() || null,
+            quotedBy: selectedQuote.quotedBy || "Mrs. Châu",
+            internalNote: selectedQuote.internalNote,
+            vatRate: selectedQuote.vatRate ?? 8,
+            shippingFeeVnd: selectedQuote.shippingFeeVnd || 0,
+            discountVnd: selectedQuote.discountVnd || 0,
+            grandTotalVnd: pricingSummary.grandTotal,
+            items: itemsPayload,
+          }),
+        }
+      );
+
+      const json = await res.json();
+      if (!res.ok) {
+        setEmailFeedback({
+          type: "error",
+          text: json.error || "Không thể gửi email báo giá.",
+        });
+        return;
+      }
+
+      if (json.data) {
+        const normalized: AdminQuoteRecord = {
+          ...json.data,
+          createdAt: json.data.createdAt,
+        };
+        setQuotes((prev) =>
+          prev.map((q) => (q.id === normalized.id ? normalized : q))
+        );
+        setSelectedQuote(normalized);
+      }
+
+      setEmailFeedback({
+        type: "success",
+        text: `Đã gửi Bảng Báo Giá chính thức tới ${recipient} (và CC lưu tại ${COMPANY_INFO.quoteEmail}).`,
+      });
+    } catch {
+      setEmailFeedback({
+        type: "error",
+        text: "Lỗi kết nối máy chủ khi gửi email báo giá.",
+      });
+    } finally {
+      setSendingEmail(false);
     }
   };
 
@@ -1129,6 +1228,87 @@ export function QuotesManagerClient({
               )}
             </div>
 
+            {/* Inline Send Official Quotation Email Panel */}
+            {emailPanelOpen && (
+              <div className="border-t border-[#C6DCF4] bg-[#F4F7FB] px-4 py-3.5 sm:px-5">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#002F6C]">
+                    <Mail className="h-4 w-4 text-[#004C97]" />
+                    Gửi Bảng Báo Giá Chính Thức qua Email (từ baogia@ttivn.com.vn)
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setEmailPanelOpen(false)}
+                    className="rounded p-1 text-slate-400 hover:bg-white hover:text-slate-600 cursor-pointer"
+                  >
+                    <X className="h-4 w-4" />
+                  </button>
+                </div>
+
+                <div className="mt-2.5 grid gap-2.5 sm:grid-cols-12">
+                  <div className="sm:col-span-5">
+                    <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                      Email khách hàng nhận báo giá *
+                    </label>
+                    <input
+                      type="email"
+                      value={emailRecipient}
+                      onChange={(e) => setEmailRecipient(e.target.value)}
+                      placeholder="VD: muahang@congtykhach.vn"
+                      className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:border-[#004C97] focus:outline-none"
+                    />
+                  </div>
+                  <div className="sm:col-span-7">
+                    <label className="mb-1 block text-[11px] font-bold text-slate-700">
+                      Lời nhắn / Thời gian giao hàng (tùy chọn)
+                    </label>
+                    <input
+                      type="text"
+                      value={emailCustomMessage}
+                      onChange={(e) => setEmailCustomMessage(e.target.value)}
+                      placeholder="VD: Hàng sẵn kho Biên Hòa, giao trong 1-2 ngày..."
+                      className="h-9 w-full rounded-lg border border-slate-300 bg-white px-2.5 text-xs text-slate-900 focus:border-[#004C97] focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {emailFeedback && (
+                  <div
+                    className={`mt-2.5 rounded-lg border px-3 py-2 text-xs font-semibold ${
+                      emailFeedback.type === "success"
+                        ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                        : "border-red-200 bg-red-50 text-red-700"
+                    }`}
+                  >
+                    {emailFeedback.text}
+                  </div>
+                )}
+
+                <div className="mt-2.5 flex flex-wrap items-center justify-between gap-2">
+                  <span className="text-[11px] text-slate-500">
+                    Tự động lưu đơn giá mới nhất, CC bản lưu về{" "}
+                    <strong className="text-slate-700">
+                      {COMPANY_INFO.quoteEmail}
+                    </strong>{" "}
+                    và đổi trạng thái sang Đã báo giá.
+                  </span>
+                  <Button
+                    type="button"
+                    variant="cta"
+                    size="sm"
+                    disabled={sendingEmail}
+                    onClick={handleSendQuoteEmail}
+                    className="h-9"
+                  >
+                    <Send className="h-3.5 w-3.5" />
+                    {sendingEmail
+                      ? "Đang gửi báo giá..."
+                      : `Gửi Email Báo Giá (${formatNumber(pricingSummary.grandTotal, 0)} đ)`}
+                  </Button>
+                </div>
+              </div>
+            )}
+
             {/* Modal Footer Actions */}
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-5 py-3.5">
               <div className="flex flex-wrap items-center gap-2">
@@ -1168,6 +1348,20 @@ export function QuotesManagerClient({
                       Copy báo giá Zalo
                     </>
                   )}
+                </Button>
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={handleOpenEmailPanel}
+                  className={`h-9 ${
+                    emailPanelOpen
+                      ? "border-[#004C97] bg-[#E6F0FA] text-[#004C97]"
+                      : "border-emerald-300 bg-emerald-50 text-emerald-800 hover:bg-emerald-100"
+                  }`}
+                >
+                  <Mail className="h-3.5 w-3.5" />
+                  Gửi Email Báo Giá
                 </Button>
               </div>
 
