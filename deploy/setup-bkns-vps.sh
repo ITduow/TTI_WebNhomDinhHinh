@@ -202,7 +202,7 @@ fi
 # 8. Cài cron backup DB 02:00 sáng & dọn cache Docker tiết kiệm SSD 25GB
 echo "▶ [8/8] Cài đặt sao lưu PostgreSQL tự động 02:00 hàng ngày & dọn cache Docker..."
 chmod +x "${APP_DIR}/scripts/backup-db.sh" "${APP_DIR}/scripts/restore-db.sh" "${APP_DIR}/deploy/update-bkns-vps.sh" "${APP_DIR}/deploy/setup-gdrive-backup.sh"
-(crontab -l 2>/dev/null | grep -v 'backup-db.sh'; echo "0 2 * * * ${APP_DIR}/scripts/backup-db.sh >> /var/log/tti-backup.log 2>&1") | crontab -
+( (crontab -l 2>/dev/null || true) | grep -v 'backup-db.sh' || true; echo "0 2 * * * ${APP_DIR}/scripts/backup-db.sh >> /var/log/tti-backup.log 2>&1" ) | crontab -
 docker image prune -f >/dev/null 2>&1 || true
 
 echo ""
